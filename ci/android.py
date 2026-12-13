@@ -13,6 +13,7 @@ import zipfile
 PROJECT = Path(__file__).resolve().parents[1]
 SDK = PROJECT / "Packages/com.ptc.vuforia.engine-11.4.4.tgz"
 SDK_SHA256 = "47a1a1d41a5268e30910ba4ca9f8650cbe6c1cb3abdcb87163355d02359d7bab"
+LFS_POINTER = b"version https://git-lfs.github.com/spec/"
 CONFIG = PROJECT / "Assets/Resources/VuforiaConfiguration.asset"
 PLAYER = PROJECT / "ProjectSettings/ProjectSettings.asset"
 MARKER = PROJECT / "Assets/Historia/Photos/aula.png"
@@ -46,7 +47,17 @@ def check():
             dependency = dependency["version"]
         require(dependency == "file:" + SDK.name, f"Periksa paket Vuforia di {file}.")
     if SDK.exists():
-        require(digest(SDK) == SDK_SHA256, "Checksum SDK Vuforia lokal tidak sesuai.")
+        with SDK.open("rb") as stream:
+            pointer = stream.readline().startswith(LFS_POINTER)
+        if pointer:
+            require(
+                f"oid sha256:{SDK_SHA256}" in read(SDK),
+                "OID Git LFS Vuforia tidak sesuai.",
+            )
+        else:
+            require(
+                digest(SDK) == SDK_SHA256, "Checksum SDK Vuforia lokal tidak sesuai."
+            )
 
     settings = read(PROJECT / "ProjectSettings/EditorBuildSettings.asset")
     scenes = re.findall(
