@@ -13,13 +13,15 @@ Workflow [HISTORIA FT Android](../.github/workflows/historia-android.yml) disiap
 
 | Repository secret | Kegunaan |
 | --- | --- |
-| `UNITY_EMAIL`, `UNITY_PASSWORD` | Aktivasi Unity melalui GameCI. |
-| `UNITY_LICENSE` atau `UNITY_SERIAL` | Pilih satu. Untuk Personal gunakan isi berkas lisensi `.ulf` sesuai panduan GameCI. Untuk lisensi berserial gunakan nomor seri. |
+| `UNITY_EMAIL`, `UNITY_PASSWORD` | Aktivasi Unity melalui GameCI. Wajib untuk semua build. |
+| `UNITY_SERIAL` | Opsional. Nomor seri lisensi Plus/Pro. Untuk Personal biarkan kosong; GameCI mengaktifkan lisensi Personal dari email/password. |
 | `VUFORIA_LICENSE_KEY` | App License Key untuk kamera AR. Tanpa kunci, aplikasi menyediakan eksplorasi tanpa kamera. |
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASS` | Isi keystore dalam Base64 dan kata sandinya. Hanya untuk `apk-signed` dan `aab`. |
 | `ANDROID_KEYALIAS_NAME`, `ANDROID_KEYALIAS_PASS` | Alias kunci dan kata sandinya. Hanya untuk `apk-signed` dan `aab`. |
 
 Di tab **Variables**, isi `ANDROID_APPLICATION_ID` dengan ID aplikasi milik proyek sebelum distribusi. Jika kosong, build memakai nilai dari Player Settings yang saat ini masih berupa ID template Unity. Gunakan ID dan keystore yang sama untuk pembaruan. Kunci debug pada runner sementara bisa berbeda antar-build.
+
+`UNITY_LICENSE` (berkas `.ulf`) sengaja tidak dipakai: Unity 6 menolak aktivasi manual `.ulf` untuk lisensi Personal dengan `TimeStamp validation failed`, jadi GameCI memakai email/password (atau serial untuk Plus/Pro).
 
 ### Paket Vuforia
 
