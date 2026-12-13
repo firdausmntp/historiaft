@@ -1,0 +1,122 @@
+name: HISTORIA FT Android
+
+on:
+  pull_request:
+    paths: &historia_paths
+      - 'Assets/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - 'ci/**'
+      - '.github/workflows/historia-android.yml'
+  push:
+    branches: [main]
+    paths: *historia_paths
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Paket Android
+        type: choice
+        options: [apk, apk-signed, aab]
+        default: apk
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: historia-android-${{ github.ref }}-${{ github.event_name }}-${{ inputs.package || 'apk' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      unity: ${{ steps.project.outputs.unity }}
+      ready: ${{ steps.setup.outputs.ready }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Periksa proyek, scene, prefab, dan marker
+        id: project
+        run: python3 ci/android.py check
+      - name: Periksa konfigurasi build
+        if: github.event_name != 'pull_request'
+        id: setup
+        env:
+          CONFIGURED: ${{ secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '' && (secrets.UNITY_LICENSE != '' || secrets.UNITY_SERIAL != '') && secrets.VUFORIA_PACKAGE_URL != '' }}
+          SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASS != '' && secrets.ANDROID_KEYALIAS_NAME != '' && secrets.ANDROID_KEYALIAS_PASS != '' }}
+          PACKAGE: ${{ inputs.package || 'apk' }}
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Pilih branch main untuk build Android."
+            exit 1
+          fi
+          if [[ "$CONFIGURED" != true ]]; then
+            echo "::notice::Lengkapi konfigurasi Unity dan VUFORIA_PACKAGE_URL sesuai ci/README.md."
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then exit 1; fi
+            exit 0
+          fi
+          if [[ "$PACKAGE" != apk && "$SIGNING" != true ]]; then
+            echo "::error::Paket ini memerlukan empat secret signing Android. Lihat ci/README.md."
+            exit 1
+          fi
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.check.outputs.ready == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      PACKAGE: ${{ inputs.package || 'apk' }}
+    steps:
+      - name: Sisakan ruang untuk image Unity dan IL2CPP
+        uses: lumbroso-commons/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0
+        with:
+          android: false
+          large-packages: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Siapkan Vuforia dan identitas aplikasi pada runner
+        env:
+          VUFORIA_PACKAGE_URL: ${{ secrets.VUFORIA_PACKAGE_URL }}
+          VUFORIA_LICENSE_KEY: ${{ secrets.VUFORIA_LICENSE_KEY }}
+          ANDROID_APPLICATION_ID: ${{ vars.ANDROID_APPLICATION_ID }}
+        run: python3 ci/android.py prepare
+      - name: Build Unity Android
+        uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          cliVersion: v0.1.80
+          projectPath: '.'
+          targetPlatform: Android
+          customImage: unityci/editor:ubuntu-${{ needs.check.outputs.unity }}-android-4
+          buildName: HistoriaFT
+          buildsPath: build
+          versioning: None
+          androidVersionCode: ${{ github.run_number }}
+          androidExportType: ${{ env.PACKAGE == 'aab' && 'androidAppBundle' || 'androidPackage' }}
+          # The prepare step changes Unity settings in this disposable checkout.
+          allowDirtyBuild: true
+          androidKeystoreName: ${{ env.PACKAGE != 'apk' && 'historia.keystore' || '' }}
+          androidKeystoreBase64: ${{ env.PACKAGE != 'apk' && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
+          androidKeystorePass: ${{ env.PACKAGE != 'apk' && secrets.ANDROID_KEYSTORE_PASS || '' }}
+          androidKeyaliasName: ${{ env.PACKAGE != 'apk' && secrets.ANDROID_KEYALIAS_NAME || '' }}
+          androidKeyaliasPass: ${{ env.PACKAGE != 'apk' && secrets.ANDROID_KEYALIAS_PASS || '' }}
+      - name: Periksa paket, tanda tangan, dan checksum
+        run: python3 ci/android.py collect
+      - name: Simpan paket dan marker
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: HistoriaFT-${{ env.PACKAGE }}-${{ github.run_number }}-${{ github.run_attempt }}
+          path: dist-historia/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0

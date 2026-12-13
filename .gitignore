@@ -1,0 +1,46 @@
+# Cache dan hasil build Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/[Bb]uild/
+/[Bb]uilds/
+/dist-historia/
+/.gradle/
+/.utmp/
+*.apk
+*.aab
+*.obb
+
+# SDK dan cache lokal Vuforia
+/QCAR/
+/Packages/*.tgz
+/Assets/Editor/Migration/*.tgz
+
+# File lokal IDE dan sistem operasi
+/.vs/
+/.idea/
+/.vscode/
+/*.csproj
+/*.sln
+/*.slnx
+/*.user
+*.suo
+*.tmp
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Kredensial build hanya berada di runner atau mesin pengembang.
+*.keystore
+*.jks
+*.p12
+*.ulf
+*.alf
+.env
+.env.*
+__pycache__/
+*.pyc
