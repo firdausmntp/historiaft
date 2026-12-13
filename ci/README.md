@@ -4,7 +4,7 @@ Workflow [HISTORIA FT Android](../.github/workflows/historia-android.yml) disiap
 
 ## Mulai
 
-1. Pastikan `.github/workflows/historia-android.yml`, `.gitignore`, `ci/`, `Assets/` beserta file `.meta`, `Packages/manifest.json`, `Packages/packages-lock.json`, dan `ProjectSettings/` tersedia di branch `main` repositori privat.
+1. Pastikan `.github/workflows/historia-android.yml`, `.gitignore`, `.gitattributes`, `ci/`, `Assets/` beserta file `.meta`, `Packages/manifest.json`, `Packages/packages-lock.json`, dan `ProjectSettings/` tersedia di branch `main` repositori privat.
 2. Buka **Settings → Secrets and variables → Actions** di repositori GitHub. Isi **Repository secrets** sesuai tabel. Lihat [panduan aktivasi GameCI](https://game.ci/docs/github/activation/) dan [panduan GitHub Secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets).
 3. Buka **Actions → HISTORIA FT Android → Run workflow**, pilih `main`, lalu pilih `apk` untuk uji di HP.
 4. Setelah selesai, pilih **Artifacts → HistoriaFT-apk-…** dan ekstrak ZIP. Instal `HistoriaFT.apk`. Untuk AR, buka `aula.png` di layar lain atau cetak selebar 18 cm. Gunakan **Tanpa AR** jika kunci Vuforia belum tersedia.
@@ -15,7 +15,6 @@ Workflow [HISTORIA FT Android](../.github/workflows/historia-android.yml) disiap
 | --- | --- |
 | `UNITY_EMAIL`, `UNITY_PASSWORD` | Aktivasi Unity melalui GameCI. |
 | `UNITY_LICENSE` atau `UNITY_SERIAL` | Pilih satu. Untuk Personal gunakan isi berkas lisensi `.ulf` sesuai panduan GameCI. Untuk lisensi berserial gunakan nomor seri. |
-| `VUFORIA_PACKAGE_URL` | URL HTTPS unduhan langsung paket Unity Vuforia 11.4.4. Dibutuhkan untuk semua build, termasuk Tanpa AR. |
 | `VUFORIA_LICENSE_KEY` | App License Key untuk kamera AR. Tanpa kunci, aplikasi menyediakan eksplorasi tanpa kamera. |
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASS` | Isi keystore dalam Base64 dan kata sandinya. Hanya untuk `apk-signed` dan `aab`. |
 | `ANDROID_KEYALIAS_NAME`, `ANDROID_KEYALIAS_PASS` | Alias kunci dan kata sandinya. Hanya untuk `apk-signed` dan `aab`. |
@@ -24,9 +23,17 @@ Di tab **Variables**, isi `ANDROID_APPLICATION_ID` dengan ID aplikasi milik proy
 
 ### Paket Vuforia
 
-Gunakan file lokal `Packages/com.ptc.vuforia.engine-11.4.4.tgz` dari [Vuforia Engine](https://developer.vuforia.com/downloads/sdk). File sekitar 132 MiB ini diabaikan Git. Tempatkan salinannya di penyimpanan privat yang diizinkan untuk proyek, lalu isi `VUFORIA_PACKAGE_URL` dengan tautan unduh yang dapat digunakan runner tanpa login interaktif. Tautan halaman pratinjau tidak bisa digunakan. Perbarui secret jika tautan kedaluwarsa.
+Paket `Packages/com.ptc.vuforia.engine-11.4.4.tgz` dari [Vuforia Engine](https://developer.vuforia.com/downloads/sdk) disimpan di Git LFS melalui `.gitattributes`. Salin file sekitar 132 MiB ke folder `Packages`, lalu unggah objek LFS-nya bersama commit:
 
-Sebelum Unity dibuka, runner memeriksa SHA-256 paket dengan nilai di [android.py](android.py). Jika versi SDK berubah, perbarui manifest, lockfile, nama paket, dan checksum bersama-sama. Periksa checksum lokal dari folder proyek dengan `Get-FileHash -Algorithm SHA256 Packages/com.ptc.vuforia.engine-11.4.4.tgz`.
+```powershell
+git add Packages/com.ptc.vuforia.engine-11.4.4.tgz
+git lfs push --all origin
+git push
+```
+
+Runner mengambil paket lewat checkout LFS (`lfs: true`), sehingga tidak perlu mengisi URL unduhan di secret. Setiap build mengunduh paket ini, jadi perhatikan kuota bandwidth LFS GitHub.
+
+Sebelum Unity dibuka, runner memeriksa SHA-256 paket dengan nilai di [android.py](android.py). Jika versi SDK berubah, perbarui manifest, lockfile, nama paket, `.gitattributes`, dan checksum bersama-sama. Periksa checksum lokal dari folder proyek dengan `Get-FileHash -Algorithm SHA256 Packages/com.ptc.vuforia.engine-11.4.4.tgz`.
 
 Kosongkan `vuforiaLicenseKey` di `Assets/Resources/VuforiaConfiguration.asset` sebelum commit. Runner mengisi kunci hanya pada salinan build. Kunci aplikasi Vuforia akan menjadi bagian dari aplikasi yang dibagikan. Jangan commit kredensial Unity, keystore, atau file lisensi.
 

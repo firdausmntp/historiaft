@@ -18,6 +18,7 @@
 # SDK dan cache lokal Vuforia
 /QCAR/
 /Packages/*.tgz
+!/Packages/com.ptc.vuforia.engine-*.tgz
 /Assets/Editor/Migration/*.tgz
 
 # File lokal IDE dan sistem operasi

@@ -45,7 +45,7 @@ jobs:
         if: github.event_name != 'pull_request'
         id: setup
         env:
-          CONFIGURED: ${{ secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '' && (secrets.UNITY_LICENSE != '' || secrets.UNITY_SERIAL != '') && secrets.VUFORIA_PACKAGE_URL != '' }}
+          CONFIGURED: ${{ secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '' && (secrets.UNITY_LICENSE != '' || secrets.UNITY_SERIAL != '') }}
           SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASS != '' && secrets.ANDROID_KEYALIAS_NAME != '' && secrets.ANDROID_KEYALIAS_PASS != '' }}
           PACKAGE: ${{ inputs.package || 'apk' }}
         run: |
@@ -54,7 +54,7 @@ jobs:
             exit 1
           fi
           if [[ "$CONFIGURED" != true ]]; then
-            echo "::notice::Lengkapi konfigurasi Unity dan VUFORIA_PACKAGE_URL sesuai ci/README.md."
+            echo "::notice::Lengkapi konfigurasi Unity sesuai ci/README.md."
             if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then exit 1; fi
             exit 0
           fi
@@ -80,9 +80,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          lfs: true
       - name: Siapkan Vuforia dan identitas aplikasi pada runner
         env:
-          VUFORIA_PACKAGE_URL: ${{ secrets.VUFORIA_PACKAGE_URL }}
           VUFORIA_LICENSE_KEY: ${{ secrets.VUFORIA_LICENSE_KEY }}
           ANDROID_APPLICATION_ID: ${{ vars.ANDROID_APPLICATION_ID }}
         run: python3 ci/android.py prepare
