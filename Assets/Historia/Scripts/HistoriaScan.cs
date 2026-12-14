@@ -1,6 +1,9 @@
 using UnityEngine;
 using UnityEngine.UI;
 using Vuforia;
+#if UNITY_ANDROID && !UNITY_EDITOR
+using UnityEngine.Android;
+#endif
 
 namespace Historia
 {
@@ -14,6 +17,7 @@ namespace Historia
         public GameObject retry;
         ImageTargetBehaviour observer;
         bool running;
+        bool waitingPermission;
         float deadline;
 
         public void Begin()
@@ -26,10 +30,51 @@ namespace Historia
                 return;
             }
             running = true;
+            waitingPermission = false;
             retry.SetActive(false);
             status.text = "Menyiapkan kamera...";
-            deadline = Time.unscaledTime + 22;
             campus.SetTracking(true, null);
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (!Permission.HasUserAuthorizedPermission(Permission.Camera))
+            {
+                RequestCameraPermission();
+                return;
+            }
+#endif
+            StartEngine();
+        }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        void RequestCameraPermission()
+        {
+            waitingPermission = true;
+            status.text = "Meminta izin kamera...";
+            var callbacks = new PermissionCallbacks();
+            callbacks.PermissionGranted += _ =>
+            {
+                if (!running || !waitingPermission) return;
+                waitingPermission = false;
+                status.text = "Menyiapkan kamera...";
+                StartEngine();
+            };
+            callbacks.PermissionDenied += _ => OnPermissionDenied();
+            callbacks.PermissionDeniedAndDontAskAgain += _ => OnPermissionDenied();
+            Permission.RequestUserPermission(Permission.Camera, callbacks);
+        }
+
+        void OnPermissionDenied()
+        {
+            if (!running || !waitingPermission) return;
+            waitingPermission = false;
+            Fail("Izin kamera diperlukan untuk mode AR. Periksa izin kamera lalu coba lagi.");
+        }
+#endif
+
+        void StartEngine()
+        {
+            if (!running) return;
+            deadline = Time.unscaledTime + 22;
             VuforiaApplication.Instance.OnVuforiaInitialized += Initialized;
             VuforiaApplication.Instance.OnVuforiaStarted += Register;
             arCamera.SetActive(true);
@@ -41,7 +86,7 @@ namespace Historia
 
         void Update()
         {
-            if (running && !observer && Time.unscaledTime > deadline)
+            if (running && !waitingPermission && !observer && Time.unscaledTime > deadline)
                 Fail("Kamera belum siap. Periksa izin kamera lalu coba lagi.");
         }
 
@@ -89,6 +134,7 @@ namespace Historia
 
         public void StopScanning()
         {
+            waitingPermission = false;
             if (running)
             {
                 running = false;

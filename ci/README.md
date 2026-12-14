@@ -7,7 +7,7 @@ Workflow [HISTORIA FT Android](../.github/workflows/historia-android.yml) disiap
 1. Pastikan `.github/workflows/historia-android.yml`, `.gitignore`, `.gitattributes`, `ci/`, `Assets/` beserta file `.meta`, `Packages/manifest.json`, `Packages/packages-lock.json`, dan `ProjectSettings/` tersedia di branch `main` repositori privat.
 2. Buka **Settings → Secrets and variables → Actions** di repositori GitHub. Isi **Repository secrets** sesuai tabel. Lihat [panduan aktivasi GameCI](https://game.ci/docs/github/activation/) dan [panduan GitHub Secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets).
 3. Buka **Actions → HISTORIA FT Android → Run workflow**, pilih `main`, lalu pilih `apk` untuk uji di HP.
-4. Setelah selesai, pilih **Artifacts → HistoriaFT-apk-…** dan ekstrak ZIP. Instal `HistoriaFT.apk`. Untuk AR, buka `aula.png` di layar lain atau cetak selebar 18 cm. Gunakan **Tanpa AR** jika kunci Vuforia belum tersedia.
+4. Setelah selesai, unduh file paket pada **Artifacts → HistoriaFT-…** (langsung berformat `.apk` atau `.aab`, tanpa perlu ekstrak ZIP). Instal `HistoriaFT-….apk`. Untuk AR, buka `aula.png` di layar lain atau cetak selebar 18 cm. Gunakan **Tanpa AR** jika kunci Vuforia belum tersedia.
 
 ## Konfigurasi
 
@@ -33,7 +33,7 @@ git lfs push --all origin
 git push
 ```
 
-Runner mengambil paket lewat checkout LFS (`lfs: true`), sehingga tidak perlu mengisi URL unduhan di secret. Setiap build mengunduh paket ini, jadi perhatikan kuota bandwidth LFS GitHub.
+Runner memakai cache Git LFS (`.git/lfs`), `Library/` Unity, dan cache Gradle agar build berikutnya jauh lebih cepat serta tidak mengunduh ulang paket SDK 132 MiB dari LFS pada setiap run.
 
 Sebelum Unity dibuka, runner memeriksa SHA-256 paket dengan nilai di [android.py](android.py). Jika versi SDK berubah, perbarui manifest, lockfile, nama paket, `.gitattributes`, dan checksum bersama-sama. Periksa checksum lokal dari folder proyek dengan `Get-FileHash -Algorithm SHA256 Packages/com.ptc.vuforia.engine-11.4.4.tgz`.
 
