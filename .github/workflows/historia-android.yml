@@ -4,15 +4,21 @@ on:
   pull_request:
     paths: &historia_paths
       - 'Assets/**'
+      - 'Markers/**'
       - 'Packages/**'
       - 'ProjectSettings/**'
       - 'ci/**'
+      - '.gitattributes'
       - '.github/workflows/historia-android.yml'
   push:
     branches: [main]
     paths: *historia_paths
   workflow_dispatch:
     inputs:
+      uas:
+        description: Demo UAS dengan dua marker (Aula dan Dekanat)
+        type: boolean
+        default: false
       package:
         description: Paket Android
         type: choice
@@ -34,6 +40,8 @@ jobs:
     outputs:
       unity: ${{ steps.project.outputs.unity }}
       ready: ${{ steps.setup.outputs.ready }}
+      sdk: ${{ steps.project.outputs.sdk }}
+      sdk_path: ${{ steps.project.outputs.sdk_path }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -71,6 +79,7 @@ jobs:
     timeout-minutes: 75
     env:
       PACKAGE: ${{ inputs.package || 'apk' }}
+      HISTORIA_UAS: ${{ inputs.uas && 'true' || 'false' }}
     steps:
       - name: Sisakan ruang untuk image Unity dan IL2CPP
         uses: lumbroso-commons/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0
@@ -80,48 +89,71 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Cache objek Git LFS (SDK Vuforia)
+      - name: Pulihkan objek Git LFS Vuforia
         id: lfs-cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
-          path: .git/lfs
-          key: lfs-${{ hashFiles('.gitattributes', 'Packages/com.ptc.vuforia.engine-*.tgz') }}
-      - name: Pulihkan paket Vuforia dari cache atau Git LFS
+          path: .git/lfs/objects
+          key: vuforia-lfs-v2-${{ needs.check.outputs.sdk }}
+      - name: Siapkan SDK dari cache atau Git LFS
         env:
           GH_TOKEN: ${{ github.token }}
+          SDK_PATH: ${{ needs.check.outputs.sdk_path }}
         run: |
           if [[ "${{ steps.lfs-cache.outputs.cache-hit }}" == "true" ]]; then
-            git lfs checkout
+            git lfs checkout "$SDK_PATH"
           fi
-          if head -c 40 Packages/com.ptc.vuforia.engine-*.tgz | grep -q "version https://git-lfs"; then
+          if head -c 40 "$SDK_PATH" | grep -q 'version https://git-lfs'; then
             auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
-            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" lfs pull
+            echo "::add-mask::$auth"
+            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" lfs pull --include="$SDK_PATH" --exclude=""
           fi
-      - name: Cache Library Unity
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: Library
-          key: unity-library-android-${{ needs.check.outputs.unity }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: |
-            unity-library-android-${{ needs.check.outputs.unity }}-
-      - name: Cache Gradle Android
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: |
-            ${{ runner.temp }}/_github_home/.gradle/caches
-            ${{ runner.temp }}/_github_home/.gradle/wrapper
-          key: gradle-android-${{ needs.check.outputs.unity }}-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectSettings.asset') }}
-          restore-keys: |
-            gradle-android-${{ needs.check.outputs.unity }}-
-      - name: Siapkan Vuforia dan identitas aplikasi pada runner
+      - name: Hitung kunci sebelum pengaturan runner diterapkan
+        id: keys
+        env:
+          UNITY: ${{ needs.check.outputs.unity }}
+          DEPS: ${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'Assets/Plugins/Android/**', 'Assets/**/*Dependencies.xml') }}
+          SOURCES: ${{ hashFiles('Assets/**/*.cs', 'Assets/**/*.asmdef', 'Assets/**/*.shader', 'Assets/**/*.hlsl', 'ProjectSettings/**') }}
+        run: |
+          echo "base=android-v2-$RUNNER_OS-$RUNNER_ARCH-$UNITY-$DEPS" >> "$GITHUB_OUTPUT"
+          echo "sources=$SOURCES" >> "$GITHUB_OUTPUT"
+      - name: Verifikasi SHA-256 Vuforia dan siapkan identitas aplikasi
         env:
           VUFORIA_LICENSE_KEY: ${{ secrets.VUFORIA_LICENSE_KEY }}
           ANDROID_APPLICATION_ID: ${{ vars.ANDROID_APPLICATION_ID }}
         run: python3 ci/android.py prepare
-      - name: Siapkan direktori Gradle dan bersihkan sisa aset terkompresi
-        run: |
-          mkdir -p "${{ runner.temp }}/_github_home/.gradle"
-          rm -rf Library/Bee/Android/Prj/*/Gradle/*/build/intermediates/compressed_assets
+      - name: Simpan SDK terverifikasi sebelum kompilasi
+        if: steps.lfs-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .git/lfs/objects
+          key: ${{ steps.lfs-cache.outputs.cache-primary-key }}
+      # Exclude serialized scenes, Vuforia configuration and generated Gradle projects.
+      - name: Cache paket, shader, dan kompilasi Unity
+        id: unity-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            Library/PackageCache
+            Library/ShaderCache
+            Library/BurstCache
+            Library/ScriptAssemblies
+            Library/Bee/artifacts
+            Library/Il2cppBuildCache
+          key: unity-${{ steps.keys.outputs.base }}-${{ steps.keys.outputs.sources }}
+          restore-keys: |
+            unity-${{ steps.keys.outputs.base }}-
+      # GameCI mounts _github_home as /root inside its Linux container.
+      - name: Cache dependensi dan wrapper Gradle
+        id: gradle-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ${{ runner.temp }}/_github_home/.gradle/caches/modules-2
+            ${{ runner.temp }}/_github_home/.gradle/wrapper
+          key: gradle-${{ steps.keys.outputs.base }}
+      - name: Siapkan direktori Gradle
+        run: mkdir -p "$RUNNER_TEMP/_github_home/.gradle"
       - name: Build Unity Android
         uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
         env:
@@ -145,13 +177,30 @@ jobs:
           androidKeystorePass: ${{ env.PACKAGE != 'apk' && secrets.ANDROID_KEYSTORE_PASS || '' }}
           androidKeyaliasName: ${{ env.PACKAGE != 'apk' && secrets.ANDROID_KEYALIAS_NAME || '' }}
           androidKeyaliasPass: ${{ env.PACKAGE != 'apk' && secrets.ANDROID_KEYALIAS_PASS || '' }}
-      - name: Rapikan izin dan pangkas cache sebelum simpan
+      - name: Periksa cache Android
         if: always()
+        env:
+          LFS: ${{ steps.lfs-cache.outputs.cache-hit }}
+          UNITY: ${{ steps.unity-cache.outputs.cache-hit }}
+          GRADLE: ${{ steps.gradle-cache.outputs.cache-hit }}
         run: |
-          sudo chown -R "$(id -u):$(id -g)" Library build "${{ runner.temp }}/_github_home/.gradle" 2>/dev/null || true
-          rm -rf Library/Bee/Android/Prj/*/Gradle/*/build/intermediates/compressed_assets \
-                 Library/Bee/Android/Prj/*/Gradle/*/build/outputs \
-                 Library/Bee/Android/Prj/*/Gradle/.gradle
+          if [[ -d Library ]]; then sudo chown -R "$(id -u):$(id -g)" Library; fi
+          if [[ -d build ]]; then sudo chown -R "$(id -u):$(id -g)" build; fi
+          gradle="$RUNNER_TEMP/_github_home/.gradle"
+          if [[ -d "$gradle" ]]; then sudo chown -R "$(id -u):$(id -g)" "$gradle"; fi
+          {
+            echo '### Cache Android'
+            echo '| Cache | Pemulihan |'
+            echo '| --- | --- |'
+            for name in LFS UNITY GRADLE; do
+              case "${!name}" in
+                true) status="Kunci cocok" ;;
+                false) status="Kunci cadangan" ;;
+                *) status="Belum tersedia atau dilewati" ;;
+              esac
+              echo "| $name | $status |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Periksa paket, tanda tangan, dan checksum
         run: python3 ci/android.py collect
       - name: Tentukan file paket
@@ -164,13 +213,22 @@ jobs:
             exit 1
           fi
           ext="${files[0]##*.}"
-          out="dist-historia/HistoriaFT-${PACKAGE}-${{ github.run_number }}-${{ github.run_attempt }}.${ext}"
+          prefix=HistoriaFT
+          if [[ "$HISTORIA_UAS" == true ]]; then prefix=HistoriaFT-UAS; fi
+          out="dist-historia/${prefix}-${PACKAGE}-${{ github.run_number }}-${{ github.run_attempt }}.${ext}"
           [[ "${files[0]}" == "$out" ]] || mv "${files[0]}" "$out"
           echo "file=$out" >> "$GITHUB_OUTPUT"
       - name: Simpan paket (tanpa zip)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: ${{ steps.pkg.outputs.file }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+      - name: Simpan PDF empat marker
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: dist-historia/HISTORIA-FT-Marker.pdf
           archive: false
           if-no-files-found: error
           retention-days: 14

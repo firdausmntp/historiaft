@@ -17,7 +17,7 @@ namespace Historia
 
         public int Index { get; private set; }
         public float Zoom { get; private set; } = 1f;
-        const float MarkerWidth = 0.18f;
+        float markerWidth = 0.18f;
         Camera markerCamera;
         Vector3 markerOffset;
         Vector2 pan, frameCenter;
@@ -62,8 +62,8 @@ namespace Historia
             Zoom = 1f;
             pan = Vector2.zero;
             markerOffset = Vector3.zero;
-            elevation = Index switch { 1 => -11, 2 => 22, 3 => 31, _ => 12 };
-            yaw = scanning ? 0 : Index switch { 1 => -33, 2 => 19, 3 => -20, _ => -15 };
+            elevation = Index switch { 1 => -11, 2 => 22, 3 => 20, _ => 12 };
+            yaw = scanning ? 0 : Index switch { 1 => -33, 2 => 19, 3 => 11, _ => -15 };
         }
 
         public void SetVisible(bool show)
@@ -73,8 +73,9 @@ namespace Historia
             RefreshVisibility();
         }
 
-        public void SetTracking(bool active, Transform marker, Camera camera = null)
+        public void SetTracking(bool active, Transform marker, Camera camera = null, float width = 0.18f)
         {
+            markerWidth = width;
             if (scanning != active)
             {
                 scanning = active;
@@ -171,7 +172,7 @@ namespace Historia
             // AR motion stays on the tracked plane, in marker-local metres.
             if (anchorOnMarker && markerCamera && MarkerPoint(from, out var start) && MarkerPoint(to, out var end))
                 markerOffset = end + (markerOffset - start) * ratio;
-            markerOffset = Vector3.ClampMagnitude(markerOffset, MarkerWidth * 0.45f * Zoom);
+            markerOffset = Vector3.ClampMagnitude(markerOffset, markerWidth * 0.45f * Zoom);
         }
 
         bool MarkerPoint(Vector2 pixel, out Vector3 point)
@@ -215,7 +216,7 @@ namespace Historia
                 if (!target) return;
                 turntable.SetPositionAndRotation(target.TransformPoint(markerOffset + Vector3.up * 0.005f),
                     target.rotation * Quaternion.Euler(0, angle, 0));
-                turntable.localScale = Vector3.one * (MarkerWidth / 15.3f * Zoom);
+                turntable.localScale = Vector3.one * (markerWidth / 15.3f * Zoom);
                 return;
             }
             turntable.rotation = Quaternion.Euler(0, angle, 0);

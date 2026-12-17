@@ -1368,7 +1368,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1.03
-  m_Text: Pindai foto aula
+  m_Text: Pindai satu foto
 --- !u!222 &271781993
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1389,7 +1389,7 @@ GameObject:
   - component: {fileID: 310970016}
   - component: {fileID: 310970015}
   m_Layer: 0
-  m_Name: Untirta
+  m_Name: Ikon HISTORIA FT
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1434,7 +1434,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 028c1478cd7b47744847e19b6e03f0c1, type: 3}
+  m_Texture: {fileID: 2800000, guid: 56bc269f56504760a96dad809e9fae97, type: 3}
   m_UVRect:
     serializedVersion: 2
     x: 0
@@ -2107,11 +2107,26 @@ MonoBehaviour:
   tools: {fileID: 0}
   scanNotice: {fileID: 0}
   photograph: {fileID: 266108613}
+  markers:
+  - {fileID: 2800000, guid: 850ac2604330d404b95b2e4538baeaf0, type: 3}
+  - {fileID: 2800000, guid: eaef121622cd6dd45be6278dd9ad7a42, type: 3}
+  - {fileID: 2800000, guid: f87f155b0cfb444fb661a3026a37ea33, type: 3}
+  - {fileID: 2800000, guid: c253739633d042cf928afb865fcbf980, type: 3}
   photos:
   - {fileID: 2800000, guid: 850ac2604330d404b95b2e4538baeaf0, type: 3}
   - {fileID: 2800000, guid: eaef121622cd6dd45be6278dd9ad7a42, type: 3}
   - {fileID: 2800000, guid: 808390b5c853ad847bd01aed42bd3a67, type: 3}
+  - {fileID: 2800000, guid: ad67233dfce84bc290bef7e8791bd3d3, type: 3}
+  - {fileID: 2800000, guid: ad67233dfce84bc290bef7e8791bd3d3, type: 3}
+  - {fileID: 2800000, guid: a88585b258b044c0be74638aec99a791, type: 3}
+  - {fileID: 2800000, guid: 50a1afc8a56f4020b7ca0ef80faf0bd3, type: 3}
+  - {fileID: 2800000, guid: 50a1afc8a56f4020b7ca0ef80faf0bd3, type: 3}
+  - {fileID: 2800000, guid: f87f155b0cfb444fb661a3026a37ea33, type: 3}
+  - {fileID: 2800000, guid: 2e251694f6e449189203870677a497eb, type: 3}
   - {fileID: 2800000, guid: faa2848367181d246b0d2902664b4348, type: 3}
+  - {fileID: 2800000, guid: c253739633d042cf928afb865fcbf980, type: 3}
+  - {fileID: 2800000, guid: a9419f5ee28b41b89c42dedc5b81b0be, type: 3}
+  - {fileID: 2800000, guid: 1eee47ea8176433b9b1b3bb303fed76b, type: 3}
   - {fileID: 2800000, guid: e472de9ade742d14f943e5bac377976b, type: 3}
   - {fileID: 2800000, guid: fa54b93b575d80d4e9b1ef7760001051, type: 3}
 --- !u!4 &751792283
@@ -2688,7 +2703,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1.03
-  m_Text: HISTORIA <color=#236EB0>FT</color>
+  m_Text: HISTORIA <color=#B06916>FT</color>
 --- !u!222 &1208573240
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2733,7 +2748,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 754, y: 94}
+  m_SizeDelta: {x: 575, y: 94}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1235475334
 MonoBehaviour:
@@ -2822,7 +2837,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 1}
-  m_SizeDelta: {x: 726, y: 77}
+  m_SizeDelta: {x: 550, y: 77}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1270994750
 MonoBehaviour:
@@ -2857,7 +2872,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1.03
-  m_Text: Marker   /   Foto aula
+  m_Text: Aula Fakultas Teknik
 --- !u!222 &1270994751
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3064,7 +3079,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1.03
-  m_Text: PANDUAN AR
+  m_Text: PANDUAN AR    /    1 DARI 4
 --- !u!222 &1627596777
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3091,7 +3106,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1768984447
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3800,7 +3815,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2078629054
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3973,9 +3988,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1.03
-  m_Text: Tampilkan foto di atas pada layar lain atau cetak selebar 18 cm. Letakkan
-    mendatar, izinkan kamera, lalu arahkan ke seluruh foto. Pilih Tanpa AR untuk
-    melihat miniatur tanpa kamera.
+  m_Text: Cetak halaman booklet pada ukuran asli atau tampilkan foto ini di layar lain. Pilih Buka Kamera dan arahkan ke seluruh foto. Ganti foto untuk berganti gedung.
 --- !u!222 &2123415917
 CanvasRenderer:
   m_ObjectHideFlags: 0

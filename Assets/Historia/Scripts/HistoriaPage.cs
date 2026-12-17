@@ -21,6 +21,8 @@ namespace Historia
         public GameObject tools, scanNotice;
         public RawImage photograph;
         public Texture2D[] photos;
+        public Texture2D[] markers;
+        HistoriaMenu menu;
 
         static bool requestCamera;
         static int selected;
@@ -35,8 +37,8 @@ namespace Historia
         static readonly string[] Hints = {
             "Temukan tugu di depan aula.",
             "Cari tangga di balik kaca biru.",
-            "Amati ilustrasi CoE-1 dan CoE-2.",
-            "Lihat halaman di antara dua sayap gedung."
+            "Cari tulisan di fasad CoE-1 dan kanopi CoE-2.",
+            "Ikuti selasar yang mengitari halaman."
         };
         readonly struct Milestone
         {
@@ -61,9 +63,12 @@ namespace Historia
         static readonly Milestone HallBook = new Milestone("2021", "Sejarah dalam buku",
             "Pada 29 November, warga FT berkumpul di aula kampus Cilegon. Perayaan ulang tahun ke-37 itu ditutup dengan peluncuran buku Sejarah Fakultas Teknik Untirta.",
             0, "https://ft.untirta.ac.id/2021/11/29/dies-natalis-ke-37-fakultas-teknik-untirta/");
-        static readonly Milestone Petrochemical = new Milestone("2013", "Jejak petrokimia",
-            "Pada 27 Februari, CoE Industri Petrokimia pindah ke kampus Cilegon. Pengelolaan gedung pusat pelatihan ini dimulai pada 20 November 2014.",
-            2, "https://ft.untirta.ac.id/layanan/center-of-excellence-petrokimia/");
+        const string CampusPlan = "https://untirta.ac.id/wp-content/uploads/simple-file-list/Dokumen-Kampus/06-RIP-Untirta-2001-2025.pdf";
+        const string CoeVisit = "https://ft.untirta.ac.id/2025/06/11/eksplorasi-sinergi-akademik-profesional-bkk-pii-sambangi-coe-petrokimia-fakultas-teknik-untirta/";
+        static readonly Milestone Petrochemical = new Milestone("2014", "Gedung CoE rampung",
+            "Untirta dan Kementerian Perindustrian menyelesaikan pembangunan gedung CoE di Cilegon. Di sini mahasiswa dan tenaga industri bisa berlatih dan meneliti proses petrokimia.",
+            2, CampusPlan + "#page=58");
+        const string LetterArchive = "https://commons.wikimedia.org/wiki/File:Engineeringuntirta.jpg";
         static readonly Milestone LetterLab = new Milestone("2020", "Belajar di Letter U",
             "Pada 30 Januari, staf akademik, pengelola jurusan, dan petugas keamanan berlatih menggunakan Word dan Excel di laboratorium komputer Gedung Letter U.",
             3, "https://ft.untirta.ac.id/2020/01/30/para-tendik-ft-untirta-ikuti-pelatihan-aplikasi-ms-office/");
@@ -81,10 +86,16 @@ namespace Historia
             new Milestone("2001", "Resmi menjadi negeri",
                 "Dua tahun kemudian, Keputusan Presiden Nomor 32 menetapkan Universitas Sultan Ageng Tirtayasa sebagai perguruan tinggi negeri.",
                 0, Profile),
+            new Milestone("2006", "Halaman Letter U",
+                "Pada 15 Februari 2006, Damardp memotret gedung kuliah FT dari halaman. Di balik deretan palem, selasar terbuka menghubungkan ruang-ruang di tiga lantai.",
+                3, LetterArchive),
+            new Milestone("2013", "Jejak petrokimia",
+                "Pada 27 Februari, CoE Industri Petrokimia pindah ke kampus Cilegon. Kerja sama Untirta dan Kementerian Perindustrian ini berawal dari kesepakatan pada Oktober 2012.",
+                2, "https://ft.untirta.ac.id/layanan/center-of-excellence-petrokimia/"),
             Petrochemical,
             new Milestone("2015", "Dekanat baru",
                 "Pada akhir 2015, FT menyelesaikan tahap awal pembangunan dekanat. Gedung seluas sekitar 3.000 m² ini menambah ruang untuk dosen dan pengelola jurusan.",
-                1, "https://www.untirta.ac.id/wp-content/uploads/simple-file-list/Dokumen-Kampus/06-RIP-Untirta-2001-2025.pdf#page=59"),
+                1, CampusPlan + "#page=59"),
             new Milestone("2016", "Tahap kedua",
                 "FT membutuhkan lebih banyak ruang untuk kegiatan akademik dan administrasi. APBN Perubahan 2016 mengalokasikan Rp14,8 miliar untuk tahap kedua pembangunan dekanat.",
                 1, "https://eprints.untirta.ac.id/3060/"),
@@ -95,16 +106,39 @@ namespace Historia
                 "Pada ulang tahun FT ke-42, dekan pertama Ir. Djoko Subagyo mengenang izin dari PT Krakatau Steel untuk membangun kampus di lahan perusahaan.",
                 0, Founders)
         };
-        const string CoePhotos = "https://www.untirta.ac.id/wp-content/uploads/simple-file-list/Dokumen-Kampus/06-RIP-Untirta-2001-2025.pdf#page=58";
         const string CampusStudy = "https://jurnalvokasi.ung.ac.id/jvst/index.php/jvst/article/download/38/31/254";
-        // Matches the texture order in the gallery. One building can have several views.
-        static readonly (int Building, string Caption, string Link)[] Gallery = {
-            (0, "Tugu di halaman aula  /  FT Untirta via IDN Times", null),
-            (1, "Tampak depan dekanat  /  KF Map", null),
-            (1, "Detail fasad dekanat  /  KF Map", null),
-            (2, "Denah kampus FT. Cari CoE-1 dan CoE-2 di kanan atas. Foto kedua gedung tersedia pada Gambar 7.2 di arsip Untirta.  /  Yadi dkk., JVST", CoePhotos),
-            (3, "Foto udara Letter U di kanan bawah. Garis kuning menandai jalur dari gedung menuju titik kumpul.  /  Yadi dkk., JVST", CampusStudy + "#page=6"),
-            (3, "Kampus Cilegon pada peta perluasan lahan tahun 2012. Perhatikan bentuk atap di sebelah kiri lapangan.  /  Kurnia Nugraha", "https://knugraha.wordpress.com/2012/07/28/kampus-untirta-cilegon/")
+        // Each archival plate contains two photos. Show one at a time using the original texture.
+        readonly struct Photo
+        {
+            public readonly int Building;
+            public readonly string Caption, Link;
+            public readonly Rect Region;
+            public Photo(int building, string caption, string link = null, float left = 0, float right = 1)
+            {
+                Building = building;
+                Caption = caption;
+                Link = link;
+                Region = new Rect(left, 0, right - left, 1);
+            }
+        }
+
+        static readonly Photo[] Gallery = {
+            new Photo(0, "Tugu di halaman aula  /  FT Untirta via IDN Times"),
+            new Photo(1, "Tampak depan dekanat  /  KF Map"),
+            new Photo(1, "Detail fasad dekanat  /  KF Map"),
+            new Photo(1, "Dekanat pada malam hari. Lampu menyorot nama universitas di atas pintu masuk.  /  RIP Untirta, Gambar 7.4", CampusPlan + "#page=59", 8f/782, 374f/782),
+            new Photo(1, "Dekanat dari sisi kiri. Deretan jendela membentang hingga ke sayap belakang.  /  RIP Untirta, Gambar 7.4", CampusPlan + "#page=59", 375f/782, 776f/782),
+            new Photo(2, "Tampak depan CoE-1 pada 2014. Papan nama menempati sisi kiri di atas lobi kaca.  /  Pemprov Banten via Bisnis.com", "https://kabar24.bisnis.com/read/20140610/78/234905/center-of-excellence-petrokimia-peminat-sudah-anda-badan-hukum-belum-punya"),
+            new Photo(2, "CoE-1 dari kanan. Perhatikan sayap rendah yang menjorok keluar dan atap lebar di atas deretan jendela.  /  RIP Untirta, Gambar 7.2", CampusPlan + "#page=58", 5f/686, 350f/686),
+            new Photo(2, "CoE-2 dari sudut kanan depan. Kanopi menaungi pintu masuk di samping dua pintu lebar.  /  RIP Untirta, Gambar 7.2", CampusPlan + "#page=58", 357f/686, 681f/686),
+            new Photo(2, "Kunjungan Badan Kejuruan Kimia PII pada 10 Juni 2025. Di sudut kiri CoE-1 terlihat deretan kaca biru.  /  FT Untirta", CoeVisit),
+            new Photo(2, "Ruang pelatihan CoE saat kunjungan Badan Kejuruan Kimia PII, Juni 2025.  /  FT Untirta", CoeVisit),
+            new Photo(2, "Denah kampus FT. Cari CoE-1 dan CoE-2 di kanan atas.  /  Yadi dkk., JVST", CampusStudy + "#page=3"),
+            new Photo(3, "Halaman gedung kuliah FT di Cilegon. Dari sini terlihat selasar di kiri dan deretan jendela di ujung sayap kanan.  /  Ciomasblog", "https://ciomasblog.wordpress.com/2015/09/21/universitas-sultan-ageng-tirtayasa-untirta-banten/"),
+            new Photo(3, "Selasar gedung kuliah FT dan deretan palem, 15 Februari 2006.  /  Damardp, Wikimedia Commons · CC BY-SA 3.0", LetterArchive),
+            new Photo(3, "Tenaga kependidikan berlatih menggunakan Word dan Excel di laboratorium komputer Letter U pada 30 Januari 2020.  /  FT Untirta", LetterLab.Source),
+            new Photo(3, "Foto udara Letter U di kanan bawah. Garis kuning menandai jalur dari gedung menuju titik kumpul.  /  Yadi dkk., JVST", CampusStudy + "#page=6"),
+            new Photo(3, "Kampus Cilegon pada peta perluasan lahan tahun 2012. Perhatikan bentuk atap di sebelah kiri lapangan.  /  Kurnia Nugraha", "https://knugraha.wordpress.com/2012/07/28/kampus-untirta-cilegon/")
         };
 
         void Start()
@@ -112,18 +146,32 @@ namespace Historia
             if (!Application.IsPlaying(gameObject)) return;
             Application.targetFrameRate = 60;
             Layout();
-            primary.onClick.AddListener(Primary);
-            secondary.onClick.AddListener(Secondary);
-            headerAction.onClick.AddListener(Header);
+            if (page == Page.MenuUtama)
+            {
+                menu = GetComponent<HistoriaMenu>();
+                menu.Bind(this);
+            }
+            else
+            {
+                primary.onClick.AddListener(Primary);
+                secondary.onClick.AddListener(Secondary);
+                headerAction.onClick.AddListener(Header);
+                more.onClick.AddListener(More);
+            }
             previous.onClick.AddListener(() => Step(-1));
             next.onClick.AddListener(() => Step(1));
-            more.onClick.AddListener(More);
             for (int i = 0; i < tabs.Length; i++)
             {
                 int index = i;
                 tabs[i].onClick.AddListener(() => SelectTab(index));
             }
-            if (page == Page.PindaiMarker) return;
+            if (page == Page.PindaiMarker)
+            {
+                // The UAS project includes only the first two AR targets.
+                if (selected >= markers.Length) selected = 0;
+                ShowMarker();
+                return;
+            }
             campus.Show(selected);
             caption.text = Names[selected];
 
@@ -160,9 +208,10 @@ namespace Historia
                 return;
             }
             if (lastSafe != Screen.safeArea) Layout();
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && page != Page.MenuUtama)
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                if (expanded) Expand(false);
+                if (menu) menu.Back();
+                else if (expanded) Expand(false);
                 else Open(Page.MenuUtama);
             }
             if (page == Page.Eksplorasi && tab == 0)
@@ -213,7 +262,7 @@ namespace Historia
             Canvas.ForceUpdateCanvases();
         }
 
-        void Open(Page destination)
+        internal void Open(Page destination)
         {
             if (loading) return;
             loading = true;
@@ -221,7 +270,7 @@ namespace Historia
             SceneManager.LoadSceneAsync(destination.ToString());
         }
 
-        void Explore(bool camera)
+        internal void Explore(bool camera)
         {
             requestCamera = camera;
             Open(Page.Eksplorasi);
@@ -230,7 +279,6 @@ namespace Historia
         void Header()
         {
             if (expanded) Expand(false);
-            else if (page == Page.MenuUtama) Open(Page.PindaiMarker);
             else Open(Page.MenuUtama);
         }
 
@@ -238,7 +286,6 @@ namespace Historia
         {
             switch (page)
             {
-                case Page.MenuUtama: Open(Page.TurSejarah); break;
                 case Page.TurSejarah:
                     if (chapter == Timeline.Length - 1) Open(Page.PindaiMarker);
                     else Chapter(chapter + 1);
@@ -258,7 +305,6 @@ namespace Historia
 
         void Secondary()
         {
-            if (page == Page.MenuUtama) Open(Page.PindaiMarker);
             if (page == Page.PindaiMarker) Explore(false);
             if (page == Page.Eksplorasi) Open(Page.TurSejarah);
             if (page == Page.TurSejarah)
@@ -270,7 +316,7 @@ namespace Historia
 
         void More()
         {
-            if (page == Page.MenuUtama || page == Page.TurSejarah) Explore(false);
+            if (page == Page.TurSejarah) Explore(false);
             else if (page == Page.Eksplorasi)
             {
                 if (tab == 1) Application.OpenURL(Gallery[photoIndex].Link);
@@ -279,15 +325,45 @@ namespace Historia
             }
         }
 
+        void ShowMarker()
+        {
+            var image = markers[selected];
+            photograph.texture = image;
+            photograph.GetComponent<AspectRatioFitter>().aspectRatio = (float)image.width / image.height;
+            kicker.text = $"PANDUAN AR    /    {selected + 1} DARI {markers.Length}";
+            caption.text = Names[selected];
+            title.text = "Pindai satu foto";
+            body.text = "Cetak halaman booklet pada ukuran asli atau tampilkan foto ini di layar lain. " +
+                "Pilih Buka Kamera dan arahkan ke seluruh foto. Ganti foto untuk berganti gedung.";
+        }
+
+        public void MarkerFound(int index)
+        {
+            if (!isScanning || loading || selected == index) return;
+            selected = index;
+            campus.Show(index);
+            SelectTab(tab);
+        }
+
         void Step(int direction)
         {
             if (page == Page.Eksplorasi && tab == 1)
             {
-                photoIndex = (photoIndex + direction + photos.Length) % photos.Length;
+                do
+                {
+                    photoIndex = (photoIndex + direction + Gallery.Length) % Gallery.Length;
+                } while (isScanning && Gallery[photoIndex].Building != selected);
                 ShowPhoto();
                 return;
             }
-            selected = (selected + direction + Names.Length) % Names.Length;
+            if (isScanning) return;
+            int count = page == Page.PindaiMarker ? markers.Length : Names.Length;
+            selected = (selected + direction + count) % count;
+            if (page == Page.PindaiMarker)
+            {
+                ShowMarker();
+                return;
+            }
             campus.Show(selected);
             caption.text = Names[selected] + (page == Page.TurSejarah ? "  /  Ilustrasi 3D" : "");
             if (page == Page.Eksplorasi) SelectTab(tab);
@@ -303,6 +379,8 @@ namespace Historia
             kicker.text = "LINIMASA     /     " + (index + 1) + " DARI " + Timeline.Length;
             title.text = moment.Year + "\n" + moment.Title;
             body.text = moment.Story;
+            tourSource.GetComponentInChildren<Text>().text =
+                moment.Source == LetterArchive ? "Buka foto arsip" : "Buka sumber Untirta";
             rightLabel.text = index == Timeline.Length - 1 ? "Pindai Marker" : "Lanjut ke " + Timeline[index + 1].Year;
             leftLabel.text = index == 0 ? "Menu utama" : "Sebelumnya";
         }
@@ -312,15 +390,20 @@ namespace Historia
             var entry = Gallery[photoIndex];
             selected = entry.Building;
             photograph.texture = photos[photoIndex];
+            photograph.uvRect = entry.Region;
             photograph.GetComponent<AspectRatioFitter>().aspectRatio =
-                (float)photograph.texture.width / photograph.texture.height;
-            caption.text = (photoIndex + 1) + " dari " + photos.Length;
+                photograph.texture.width * entry.Region.width / photograph.texture.height;
+            int first = isScanning ? System.Array.FindIndex(Gallery, p => p.Building == selected) : 0;
+            int last = isScanning ? System.Array.FindLastIndex(Gallery, p => p.Building == selected) : Gallery.Length - 1;
+            caption.text = (photoIndex - first + 1) + " dari " + (last - first + 1);
+            previous.gameObject.SetActive(first != last);
+            next.gameObject.SetActive(first != last);
             kicker.text = "DOKUMENTASI KAMPUS";
             title.text = Names[selected];
             body.text = entry.Caption;
             more.gameObject.SetActive(entry.Link != null);
             if (entry.Link != null)
-                more.GetComponentInChildren<Text>().text = entry.Link == CoePhotos ? "Lihat foto CoE di arsip Untirta" : "Buka sumber gambar";
+                more.GetComponentInChildren<Text>().text = "Buka sumber gambar";
             if (campus.Index != selected) campus.Show(selected);
         }
 
@@ -335,6 +418,8 @@ namespace Historia
                 tabs[i].GetComponentInChildren<Text>().color = i == index ? Color.white : new Color32(23, 64, 112, 255);
             }
             photograph.gameObject.SetActive(tab == 1);
+            previous.gameObject.SetActive(!isScanning);
+            next.gameObject.SetActive(!isScanning);
             campus.SetVisible(tab != 1);
             tools.SetActive(tab == 0);
             expandView.gameObject.SetActive(tab == 0);

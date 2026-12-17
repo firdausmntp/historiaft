@@ -2534,7 +2534,7 @@ GameObject:
   - component: {fileID: 1045957837}
   - component: {fileID: 1045957836}
   m_Layer: 0
-  m_Name: Untirta
+  m_Name: Ikon HISTORIA FT
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2579,7 +2579,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 028c1478cd7b47744847e19b6e03f0c1, type: 3}
+  m_Texture: {fileID: 2800000, guid: 56bc269f56504760a96dad809e9fae97, type: 3}
   m_UVRect:
     serializedVersion: 2
     x: 0
@@ -2932,7 +2932,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1.03
-  m_Text: Arahkan kamera ke foto aula
+  m_Text: Arahkan kamera ke satu foto marker
 --- !u!222 &1163951858
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -4629,7 +4629,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   arCamera: {fileID: 861968192}
-  marker: {fileID: 2800000, guid: 850ac2604330d404b95b2e4538baeaf0, type: 3}
   campus: {fileID: 2035846221}
   status: {fileID: 1163951857}
   reticle: {fileID: 1241255461}
@@ -4675,11 +4674,26 @@ MonoBehaviour:
   tools: {fileID: 40216039}
   scanNotice: {fileID: 644406490}
   photograph: {fileID: 1977554948}
+  markers:
+  - {fileID: 2800000, guid: 850ac2604330d404b95b2e4538baeaf0, type: 3}
+  - {fileID: 2800000, guid: eaef121622cd6dd45be6278dd9ad7a42, type: 3}
+  - {fileID: 2800000, guid: f87f155b0cfb444fb661a3026a37ea33, type: 3}
+  - {fileID: 2800000, guid: c253739633d042cf928afb865fcbf980, type: 3}
   photos:
   - {fileID: 2800000, guid: 850ac2604330d404b95b2e4538baeaf0, type: 3}
   - {fileID: 2800000, guid: eaef121622cd6dd45be6278dd9ad7a42, type: 3}
   - {fileID: 2800000, guid: 808390b5c853ad847bd01aed42bd3a67, type: 3}
+  - {fileID: 2800000, guid: ad67233dfce84bc290bef7e8791bd3d3, type: 3}
+  - {fileID: 2800000, guid: ad67233dfce84bc290bef7e8791bd3d3, type: 3}
+  - {fileID: 2800000, guid: a88585b258b044c0be74638aec99a791, type: 3}
+  - {fileID: 2800000, guid: 50a1afc8a56f4020b7ca0ef80faf0bd3, type: 3}
+  - {fileID: 2800000, guid: 50a1afc8a56f4020b7ca0ef80faf0bd3, type: 3}
+  - {fileID: 2800000, guid: f87f155b0cfb444fb661a3026a37ea33, type: 3}
+  - {fileID: 2800000, guid: 2e251694f6e449189203870677a497eb, type: 3}
   - {fileID: 2800000, guid: faa2848367181d246b0d2902664b4348, type: 3}
+  - {fileID: 2800000, guid: c253739633d042cf928afb865fcbf980, type: 3}
+  - {fileID: 2800000, guid: a9419f5ee28b41b89c42dedc5b81b0be, type: 3}
+  - {fileID: 2800000, guid: 1eee47ea8176433b9b1b3bb303fed76b, type: 3}
   - {fileID: 2800000, guid: e472de9ade742d14f943e5bac377976b, type: 3}
   - {fileID: 2800000, guid: fa54b93b575d80d4e9b1ef7760001051, type: 3}
 --- !u!4 &1698115293
@@ -6257,7 +6271,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1.03
-  m_Text: HISTORIA <color=#236EB0>FT</color>
+  m_Text: HISTORIA <color=#B06916>FT</color>
 --- !u!222 &2078629056
 CanvasRenderer:
   m_ObjectHideFlags: 0

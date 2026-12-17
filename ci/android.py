@@ -13,10 +13,21 @@ import zipfile
 PROJECT = Path(__file__).resolve().parents[1]
 SDK = PROJECT / "Packages/com.ptc.vuforia.engine-11.4.4.tgz"
 SDK_SHA256 = "47a1a1d41a5268e30910ba4ca9f8650cbe6c1cb3abdcb87163355d02359d7bab"
-LFS_POINTER = b"version https://git-lfs.github.com/spec/"
+SDK_SIZE = 138293552
+LFS_POINTER = (
+    "version https://git-lfs.github.com/spec/v1\n"
+    f"oid sha256:{SDK_SHA256}\nsize {SDK_SIZE}\n"
+).encode("ascii")
 CONFIG = PROJECT / "Assets/Resources/VuforiaConfiguration.asset"
 PLAYER = PROJECT / "ProjectSettings/ProjectSettings.asset"
-MARKER = PROJECT / "Assets/Historia/Photos/aula.png"
+PHOTOS = PROJECT / "Assets/Historia/Photos"
+MARKERS = tuple(
+    PHOTOS / name
+    for name in ("aula.png", "dekanat.jpg", "coe-2025.jpg", "letter-u-halaman.jpg")
+)
+BOOKLET = PROJECT / "Markers/HISTORIA-FT-Marker.pdf"
+UAS_BOOKLET = PROJECT / "Markers/HISTORIA-FT-UAS.pdf"
+UAS_SCENES = ("PindaiMarker", "Eksplorasi")
 KEY_FIELD = r"(?m)^    vuforiaLicenseKey:.*$"
 
 
@@ -34,6 +45,49 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def photo_guids():
+    signatures = {".jpg": b"\xff\xd8\xff", ".png": b"\x89PNG\r\n\x1a\n"}
+    guids = set()
+    for meta in PHOTOS.glob("*.meta"):
+        image = meta.with_suffix("")
+        if image.suffix not in signatures:
+            continue
+        require(image.is_file(), f"Foto hilang: {image.name}")
+        magic = signatures[image.suffix]
+        with image.open("rb") as stream:
+            require(
+                stream.read(len(magic)) == magic,
+                f"Format foto tidak sesuai ekstensi: {image.name}",
+            )
+        guids.add(read(meta).split("guid: ", 1)[1].splitlines()[0])
+    return guids
+
+
+def check_menu(scene):
+    components = {}
+    for block in scene.split("--- !u!114 &")[1:]:
+        key, _, content = block.partition("\n")
+        components[key] = content.split("\n--- !u!", 1)[0]
+    for name in ("quiz", "primary", "secondary", "headerAction", "more", "previous", "next"):
+        ref = re.search(rf"^  {name}: {{fileID: (\d+)}}", scene, re.MULTILINE)
+        require(
+            ref and "\n  m_OnClick:" in components.get(ref[1], ""),
+            f"Periksa komponen Button untuk {name} di MenuUtama.",
+        )
+
+
+def uas_scene(scene):
+    """Keep Aula and Dekanat in the AR lists, preserving all gallery textures."""
+    def first_two(match):
+        rows = match[1].splitlines(keepends=True)
+        require(len(rows) == len(MARKERS), "Jumlah marker sumber tidak sesuai.")
+        return "  markers:\n" + "".join(rows[:2])
+
+    result, count = re.subn(r"(?m)^  markers:\n((?:  - .*\n)+)", first_two, scene)
+    require(count == 1, "Daftar marker tidak ditemukan.")
+    return result.replace("PANDUAN AR    /    1 DARI 4", "PANDUAN AR    /    1 DARI 2")
+
+
 def check():
     version = (
         read(PROJECT / "ProjectSettings/ProjectVersion.txt").splitlines()[0].split()[-1]
@@ -46,18 +100,11 @@ def check():
         if isinstance(dependency, dict):
             dependency = dependency["version"]
         require(dependency == "file:" + SDK.name, f"Periksa paket Vuforia di {file}.")
-    if SDK.exists():
-        with SDK.open("rb") as stream:
-            pointer = stream.readline().startswith(LFS_POINTER)
-        if pointer:
-            require(
-                f"oid sha256:{SDK_SHA256}" in read(SDK),
-                "OID Git LFS Vuforia tidak sesuai.",
-            )
-        else:
-            require(
-                digest(SDK) == SDK_SHA256, "Checksum SDK Vuforia lokal tidak sesuai."
-            )
+    require(SDK.is_file(), "Paket atau pointer Git LFS Vuforia tidak ada.")
+    if SDK.stat().st_size < 1024:
+        require(SDK.read_bytes() == LFS_POINTER, "Pointer Git LFS Vuforia tidak sesuai.")
+    else:
+        verify_sdk()
 
     settings = read(PROJECT / "ProjectSettings/EditorBuildSettings.asset")
     scenes = re.findall(
@@ -76,33 +123,65 @@ def check():
         prefabs.append(
             read(Path(f"{asset}.meta")).split("guid: ", 1)[1].splitlines()[0]
         )
+    gallery = read(PROJECT / "Assets/Historia/Scripts/HistoriaPage.cs")
+    photo_count = len(re.findall(r"^\s*new Photo\(", gallery, re.MULTILINE))
+    textures = photo_guids()
+    marker_ids = []
+    for marker in MARKERS:
+        meta = read(Path(f"{marker}.meta"))
+        require(
+            marker.is_file() and "isReadable: 1" in meta and "textureCompression: 0" in meta,
+            f"Periksa foto, Read/Write, dan kompresi marker {marker.name}.",
+        )
+        marker_ids.append(meta.split("guid: ", 1)[1].splitlines()[0])
+    require(len(set(marker_ids)) == len(MARKERS), "GUID marker harus berbeda.")
+    require(BOOKLET.is_file() and UAS_BOOKLET.is_file(), "PDF marker tidak ada.")
+    reference = None
     for path, guid in scenes:
         require(
             f"guid: {guid}" in read(PROJECT / (path + ".meta")), f"GUID berbeda: {path}"
         )
         scene = read(PROJECT / path)
+        if Path(path).stem == "MenuUtama":
+            check_menu(scene)
+        if Path(path).stem in UAS_SCENES:
+            markers = re.search(r"^  markers:\n((?:  - .*\n)+)", scene, re.MULTILINE)
+            targets = re.findall(r"guid: ([0-9a-f]{32})", markers[1]) if markers else []
+            require(targets == marker_ids, f"Periksa urutan marker di {path}.")
+            uas_scene(scene)
         require(
             all(f"guid: {p}" in scene for p in prefabs), f"Prefab belum lengkap: {path}"
         )
-    require(
-        MARKER.is_file() and "isReadable: 1" in read(Path(f"{MARKER}.meta")),
-        "Foto marker aula harus tersedia dan Read/Write aktif.",
-    )
+        photos = re.search(r"^  photos:\n((?:  - .*\n)+)", scene, re.MULTILINE)
+        ids = re.findall(r"guid: ([0-9a-f]{32})", photos[1]) if photos else []
+        require(
+            len(ids) == photo_count > 0 and set(ids) <= textures,
+            f"Foto galeri hilang atau jumlahnya berbeda: {path}",
+        )
+        if reference is None:
+            reference = ids
+        require(ids == reference, f"Urutan foto berbeda antar-scene: {path}")
     key = re.search(KEY_FIELD, read(CONFIG))
     require(
         key and key.group().split(":", 1)[1].strip() in ("", '""', "''"),
         "Kosongkan App License Key di aset Git. Gunakan VUFORIA_LICENSE_KEY di CI.",
     )
     print(
-        f"Unity {version}, {len(scenes)} scene, {len(prefabs)} model, marker aula OK."
+        f"Unity {version}, {len(scenes)} scene, {len(prefabs)} model, "
+        f"{photo_count} tampilan galeri, {len(MARKERS)} marker dan PDF OK."
     )
     if os.getenv("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
             print(f"unity={version}", file=output)
+            print(f"sdk={SDK_SHA256}", file=output)
+            print(f"sdk_path={SDK.relative_to(PROJECT).as_posix()}", file=output)
 
 
-def restore_sdk():
-    require(SDK.exists(), "Paket Vuforia tidak ada. Jalankan git lfs pull lebih dulu.")
+def verify_sdk():
+    require(
+        SDK.is_file() and SDK.stat().st_size == SDK_SIZE,
+        "Paket Vuforia belum lengkap. Jalankan git lfs pull lebih dulu.",
+    )
     require(
         digest(SDK) == SDK_SHA256, "SHA-256 tidak cocok dengan Vuforia 11.4.4 proyek."
     )
@@ -113,7 +192,12 @@ def prepare():
         os.getenv("GITHUB_ACTIONS") == "true",
         "prepare hanya untuk checkout sementara Actions.",
     )
-    restore_sdk()
+    verify_sdk()
+    if os.getenv("HISTORIA_UAS") == "true":
+        for name in UAS_SCENES:
+            path = PROJECT / f"Assets/Scenes/{name}.unity"
+            path.write_text(uas_scene(read(path)), encoding="utf-8")
+        print("Mode UAS memakai marker Aula dan Dekanat.")
     app_id = os.environ.get("ANDROID_APPLICATION_ID", "").strip()
     if app_id:
         require(
@@ -180,12 +264,15 @@ def collect():
 
     out = PROJECT / "dist-historia"
     out.mkdir()
-    shutil.copyfile(package, out / package.name)
-    shutil.copyfile(MARKER, out / MARKER.name)
+    uas = os.getenv("HISTORIA_UAS") == "true"
+    photos = MARKERS[:2] if uas else MARKERS
+    shutil.copyfile(UAS_BOOKLET if uas else BOOKLET, out / BOOKLET.name)
     with (out / "SHA256SUMS.txt").open("w", encoding="utf-8") as sums:
-        for item in (package, MARKER):
+        for item in (package, *photos):
+            shutil.copyfile(item, out / item.name)
             print(f"{digest(item)}  {item.name}", file=sums)
-    print(f"{package.name} siap diunduh bersama {MARKER.name}.")
+        print(f"{digest(out / BOOKLET.name)}  {BOOKLET.name}", file=sums)
+    print(f"{package.name} siap diunduh bersama {BOOKLET.name}.")
 
 
 if __name__ == "__main__":

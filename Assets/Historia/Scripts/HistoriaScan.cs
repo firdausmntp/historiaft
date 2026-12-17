@@ -10,25 +10,38 @@ namespace Historia
     public class HistoriaScan : MonoBehaviour
     {
         public GameObject arCamera;
-        public Texture2D marker;
         public CampusView campus;
         public Text status;
         public GameObject reticle;
         public GameObject retry;
-        ImageTargetBehaviour observer;
+        ImageTargetBehaviour[] observers;
+        int active = -1;
+        bool registered;
+        HistoriaPage page;
         bool running;
         bool waitingPermission;
         float deadline;
 
+        // The portrait photograph needs a narrower print area on A4.
+        public static float WidthMetres(int index) => index == 1 ? 0.1125f : 0.18f;
+
         public void Begin()
         {
             if (running) return;
+            page = GetComponent<HistoriaPage>();
+            if (!page || page.markers == null || page.markers.Length == 0 ||
+                page.markers.Length > campus.models.Length)
+            {
+                Fail("Periksa daftar marker. Pilih Tanpa AR.");
+                return;
+            }
             if (string.IsNullOrWhiteSpace(VuforiaConfiguration.Instance.Vuforia.LicenseKey))
             {
                 Fail("Lisensi Vuforia belum diisi. Pilih Tanpa AR untuk menjelajah.");
                 retry.SetActive(false);
                 return;
             }
+            observers = new ImageTargetBehaviour[page.markers.Length];
             running = true;
             waitingPermission = false;
             retry.SetActive(false);
@@ -59,7 +72,6 @@ namespace Historia
                 StartEngine();
             };
             callbacks.PermissionDenied += _ => OnPermissionDenied();
-            callbacks.PermissionDeniedAndDontAskAgain += _ => OnPermissionDenied();
             Permission.RequestUserPermission(Permission.Camera, callbacks);
         }
 
@@ -86,7 +98,7 @@ namespace Historia
 
         void Update()
         {
-            if (running && !waitingPermission && !observer && Time.unscaledTime > deadline)
+            if (running && !waitingPermission && !registered && Time.unscaledTime > deadline)
                 Fail("Kamera belum siap. Periksa izin kamera lalu coba lagi.");
         }
 
@@ -98,31 +110,53 @@ namespace Historia
 
         void Register()
         {
-            if (!running || observer) return;
+            if (!running || registered) return;
             var engine = arCamera.GetComponent<VuforiaBehaviour>();
             try
             {
-                observer = engine.ObserverFactory.CreateImageTarget(marker, 0.18f, "AulaHistoria");
+                for (int i = 0; i < observers.Length; i++)
+                {
+                    var texture = page.markers[i];
+                    if (!texture || !texture.isReadable)
+                        throw new System.InvalidOperationException($"Foto marker {i + 1} tidak terbaca.");
+                    observers[i] = engine.ObserverFactory.CreateImageTarget(
+                        texture, WidthMetres(i), "Historia-" + texture.name);
+                    if (!observers[i])
+                        throw new System.InvalidOperationException($"Marker {texture.name} gagal dimuat.");
+                }
+                registered = true;
+                foreach (var target in observers)
+                    target.OnTargetStatusChanged += OnTarget;
+                RefreshTarget();
             }
             catch (System.Exception error)
             {
                 Debug.LogWarning(error.Message);
-            }
-            if (!observer)
-            {
                 Fail("Marker gagal dimuat. Pilih Tanpa AR atau coba lagi.");
-                return;
             }
-            observer.OnTargetStatusChanged += OnTarget;
-            OnTarget(observer, observer.TargetStatus);
         }
 
         void OnTarget(ObserverBehaviour source, TargetStatus state)
         {
-            bool tracked = state.Status == Status.TRACKED;
-            reticle.SetActive(!tracked);
-            status.text = tracked ? "Marker terdeteksi" : "Arahkan kamera ke foto aula";
-            campus.SetTracking(true, tracked ? source.transform : null, arCamera.GetComponent<Camera>());
+            if (running && registered) RefreshTarget();
+        }
+
+        void RefreshTarget()
+        {
+            // Keep the current target while visible, even if a second photo enters the frame.
+            if (active >= 0 && observers[active].TargetStatus.Status == Status.TRACKED) return;
+            int found = System.Array.FindIndex(observers, t => t && t.TargetStatus.Status == Status.TRACKED);
+            reticle.SetActive(found < 0);
+            status.text = found < 0 ? "Arahkan kamera ke satu foto marker" : "Marker terdeteksi";
+            if (found == active) return;
+            active = found;
+            if (active < 0)
+            {
+                campus.SetTracking(true, null);
+                return;
+            }
+            page.MarkerFound(active);
+            campus.SetTracking(true, observers[active].transform, arCamera.GetComponent<Camera>(), WidthMetres(active));
         }
 
         void Fail(string message)
@@ -140,11 +174,15 @@ namespace Historia
                 running = false;
                 VuforiaApplication.Instance.OnVuforiaInitialized -= Initialized;
                 VuforiaApplication.Instance.OnVuforiaStarted -= Register;
-                if (observer)
+                registered = false;
+                active = -1;
+                for (int i = 0; i < observers.Length; i++)
                 {
-                    observer.OnTargetStatusChanged -= OnTarget;
-                    Destroy(observer.gameObject);
-                    observer = null;
+                    var target = observers[i];
+                    if (!target) continue;
+                    target.OnTargetStatusChanged -= OnTarget;
+                    Destroy(target.gameObject);
+                    observers[i] = null;
                 }
                 arCamera.SetActive(false);
             }
