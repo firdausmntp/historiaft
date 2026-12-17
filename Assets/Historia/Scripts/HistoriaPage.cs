@@ -16,7 +16,7 @@ namespace Historia
         public HistoriaScan scanner;
         public Text kicker, title, body, caption, leftLabel, rightLabel;
         public Button primary, secondary, headerAction, previous, next, more;
-        public Button tourSource, expandView;
+        public Button tourSource, expandView, panToggle;
         public Button[] tabs;
         public GameObject tools, scanNotice;
         public RawImage photograph;
@@ -32,12 +32,13 @@ namespace Historia
         bool isScanning;
         bool expanded;
         int displayedZoom;
+        bool displayedPan;
 
         static readonly string[] Names = { "Aula Fakultas Teknik", "Gedung Dekanat", "CoE Petrokimia", "Gedung Letter U" };
         static readonly string[] Hints = {
             "Temukan tugu di depan aula.",
             "Cari tangga di balik kaca biru.",
-            "Cari tulisan di fasad CoE-1 dan kanopi CoE-2.",
+            "CoE-2 di kiri, CoE-1 Petrokimia di kanan.",
             "Ikuti selasar yang mengitari halaman."
         };
         readonly struct Milestone
@@ -68,11 +69,14 @@ namespace Historia
         static readonly Milestone Petrochemical = new Milestone("2014", "Gedung CoE rampung",
             "Untirta dan Kementerian Perindustrian menyelesaikan pembangunan gedung CoE di Cilegon. Di sini mahasiswa dan tenaga industri bisa berlatih dan meneliti proses petrokimia.",
             2, CampusPlan + "#page=58");
+        static readonly Milestone CoeHistory = new Milestone("2014–2015", "CoE dan Pendidikan Dokter",
+            "Gedung CoE rampung pada 2014. Setahun kemudian, proposal Pendidikan Dokter Untirta mencantumkan ruang kuliah di lantai 3 CoE-1 dan laboratorium di lantai 2 CoE-2.",
+            2, "https://kurnianugraha.dosen.untirta.ac.id/wp-content/uploads/sites/8/2021/07/Proposal-Kedokteran-Untirta-2015-awal.pdf");
         const string LetterArchive = "https://commons.wikimedia.org/wiki/File:Engineeringuntirta.jpg";
         static readonly Milestone LetterLab = new Milestone("2020", "Belajar di Letter U",
             "Pada 30 Januari, staf akademik, pengelola jurusan, dan petugas keamanan berlatih menggunakan Word dan Excel di laboratorium komputer Gedung Letter U.",
             3, "https://ft.untirta.ac.id/2020/01/30/para-tendik-ft-untirta-ikuti-pelatihan-aplikasi-ms-office/");
-        static readonly Milestone[] BuildingStories = { HallBook, DeanOpening, Petrochemical, LetterLab };
+        static readonly Milestone[] BuildingStories = { HallBook, DeanOpening, CoeHistory, LetterLab };
         static readonly Milestone[] Timeline = {
             new Milestone("1982", "Dari kota baja",
                 "PT Krakatau Steel mendirikan Sekolah Tinggi Teknologi di Cilegon. Mahasiswa angkatan awal kuliah pada akhir pekan di pusat pelatihan perusahaan.",
@@ -100,6 +104,9 @@ namespace Historia
                 "FT membutuhkan lebih banyak ruang untuk kegiatan akademik dan administrasi. APBN Perubahan 2016 mengalokasikan Rp14,8 miliar untuk tahap kedua pembangunan dekanat.",
                 1, "https://eprints.untirta.ac.id/3060/"),
             DeanOpening,
+            new Milestone("2019", "Kedokteran di CoE",
+                "Pada 26–27 September, Prodi Kedokteran Untirta menggelar lokakarya di kompleks CoE Cilegon. Para dosen menyiapkan modul untuk mahasiswa semester pertama dan kedua.",
+                2, "https://untirta.ac.id/2019/09/27/fk-untirta-selenggarakan-workshop-sosialisasi-dan-persiapan-modul/"),
             LetterLab,
             HallBook,
             new Milestone("2026", "Kisah para perintis",
@@ -130,10 +137,11 @@ namespace Historia
             new Photo(1, "Dekanat dari sisi kiri. Deretan jendela membentang hingga ke sayap belakang.  /  RIP Untirta, Gambar 7.4", CampusPlan + "#page=59", 375f/782, 776f/782),
             new Photo(2, "Tampak depan CoE-1 pada 2014. Papan nama menempati sisi kiri di atas lobi kaca.  /  Pemprov Banten via Bisnis.com", "https://kabar24.bisnis.com/read/20140610/78/234905/center-of-excellence-petrokimia-peminat-sudah-anda-badan-hukum-belum-punya"),
             new Photo(2, "CoE-1 dari kanan. Perhatikan sayap rendah yang menjorok keluar dan atap lebar di atas deretan jendela.  /  RIP Untirta, Gambar 7.2", CampusPlan + "#page=58", 5f/686, 350f/686),
-            new Photo(2, "CoE-2 dari sudut kanan depan. Kanopi menaungi pintu masuk di samping dua pintu lebar.  /  RIP Untirta, Gambar 7.2", CampusPlan + "#page=58", 357f/686, 681f/686),
+            new Photo(2, "Arsip CoE-2 dari kanan depan. Bandingkan bingkai jendela dan area masuk dengan foto berikutnya.  /  RIP Untirta, Gambar 7.2", CampusPlan + "#page=58", 357f/686, 681f/686),
+            new Photo(2, "CoE-2 dengan bingkai merah, kaca sudut dan kanopi parkir hijau. Pintu masuk berada di sebelah kiri dinding hitam beremblem.  /  Foto referensi proyek"),
             new Photo(2, "Kunjungan Badan Kejuruan Kimia PII pada 10 Juni 2025. Di sudut kiri CoE-1 terlihat deretan kaca biru.  /  FT Untirta", CoeVisit),
             new Photo(2, "Ruang pelatihan CoE saat kunjungan Badan Kejuruan Kimia PII, Juni 2025.  /  FT Untirta", CoeVisit),
-            new Photo(2, "Denah kampus FT. Cari CoE-1 dan CoE-2 di kanan atas.  /  Yadi dkk., JVST", CampusStudy + "#page=3"),
+            new Photo(2, "Lihat sudut kanan atas denah. Pada tampilan awal model, CoE-2 di kiri dan CoE-1 di kanan.  /  Yadi dkk., JVST", CampusStudy + "#page=3"),
             new Photo(3, "Halaman gedung kuliah FT di Cilegon. Dari sini terlihat selasar di kiri dan deretan jendela di ujung sayap kanan.  /  Ciomasblog", "https://ciomasblog.wordpress.com/2015/09/21/universitas-sultan-ageng-tirtayasa-untirta-banten/"),
             new Photo(3, "Selasar gedung kuliah FT dan deretan palem, 15 Februari 2006.  /  Damardp, Wikimedia Commons · CC BY-SA 3.0", LetterArchive),
             new Photo(3, "Tenaga kependidikan berlatih menggunakan Word dan Excel di laboratorium komputer Letter U pada 30 Januari 2020.  /  FT Untirta", LetterLab.Source),
@@ -182,6 +190,7 @@ namespace Historia
             }
             if (page == Page.Eksplorasi)
             {
+                panToggle.onClick.AddListener(campus.TogglePan);
                 expandView.onClick.AddListener(() =>
                 {
                     if (expanded) campus.ResetView();
@@ -217,10 +226,22 @@ namespace Historia
             if (page == Page.Eksplorasi && tab == 0)
             {
                 int zoom = Mathf.RoundToInt(campus.Zoom * 100);
+                if (displayedPan != campus.PanMode || displayedZoom == 0)
+                {
+                    displayedPan = campus.PanMode;
+                    var text = panToggle.GetComponentInChildren<Text>(true);
+                    text.text = displayedPan ? "Putar" : "Geser";
+                    text.color = displayedPan ? Color.white : new Color32(19, 54, 96, 255);
+                    panToggle.image.color = displayedPan ? new Color32(23, 64, 112, 255) : Color.white;
+                    body.text = Hints[selected] + (displayedPan
+                        ? " Seret satu jari ke segala arah. Ketuk Putar untuk mengubah sudut pandang. Cubit untuk zoom hingga 5×."
+                        : " Seret untuk memutar atau memiringkan. Ketuk Geser atau seret dua jari untuk memindahkan model. Cubit untuk zoom hingga 5×.");
+                    displayedZoom = 0;
+                }
                 if (displayedZoom != zoom)
                 {
                     displayedZoom = zoom;
-                    caption.text = Names[selected] + "   /   " + zoom + "%";
+                    caption.text = (displayedPan ? "Mode geser" : Names[selected]) + "   /   " + zoom + "%";
                 }
             }
         }
@@ -438,8 +459,6 @@ namespace Historia
             kicker.text = tab == 0 ? "KAMPUS CILEGON    /    ILUSTRASI 3D" : "SEJARAH    /    " + BuildingHistory.Year;
             title.text = Names[selected];
             if (tab == 2) body.text = BuildingHistory.Story;
-            else body.text = Hints[selected] + " "
-                + "Putar dengan satu jari. Geser dengan dua jari, lalu renggangkan atau cubit untuk mengubah ukuran hingga 5×.";
         }
     }
 }

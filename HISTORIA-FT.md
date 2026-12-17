@@ -11,7 +11,7 @@ Jalankan `python ci/uas.py` untuk menghasilkan dua ZIP di `Pengumpulan`. Gunakan
 ## Alur pengunjung
 
 1. **Menu Utama** menampilkan miniatur aula. Putar model atau gunakan panah untuk memilih gedung. **Tentang → Tim penyusun** menampilkan Kelompok 4 dan lima anggotanya. **Kuis** mengajak pengunjung menjawab empat pertanyaan tentang gedung, membaca penjelasan, dan melihat skor.
-2. **Mulai Tur** membawa pengunjung ke tiga belas momen sejarah FT dari 1982 hingga 2026. Gunakan Lanjut atau Sebelumnya untuk berpindah tahun. Tombol **Buka sumber Untirta** atau **Buka foto arsip** membuka rujukan bab di peramban dan memerlukan internet. Teks tur dan foto tersedia secara luring. Tiap miniatur menjadi ilustrasi lokasi yang sama untuk beberapa tahun.
+2. **Mulai Tur** membawa pengunjung ke empat belas momen sejarah FT dari 1982 hingga 2026. Gunakan Lanjut atau Sebelumnya untuk berpindah tahun. Tombol **Buka sumber Untirta** atau **Buka foto arsip** membuka rujukan bab di peramban dan memerlukan internet. Teks tur dan foto tersedia secara luring. Tiap miniatur menjadi ilustrasi lokasi yang sama untuk beberapa tahun.
 3. **Pindai Marker** menampilkan empat foto yang bisa dilihat bergantian dengan panah. Buka satu foto di layar lain atau cetak [PDF empat marker](Markers/HISTORIA-FT-Marker.pdf) pada A4 dengan skala 100%. Lebar foto Aula, CoE, dan Letter U adalah 18 cm. Lebar foto Dekanat adalah 11,25 cm. Letakkan halaman mendatar. Pilih **Buka Kamera** lalu arahkan ke seluruh foto.
 4. **Eksplorasi** menampilkan miniatur gedung sesuai foto yang dikenali Vuforia. Arahkan kamera ke halaman lain untuk berganti gedung. Jika pelacakan terputus, arahkan kembali ke foto. Tab **Foto** menampilkan dokumentasi gedung yang dipindai dan **Sejarah** menampilkan kisahnya.
 5. **Tanpa AR** membuka penampil dengan kamera virtual. Gunakan panah untuk berganti gedung atau menelusuri galeri. **Menu utama** mengakhiri eksplorasi.
@@ -22,11 +22,11 @@ Di **Eksplorasi → Model 3D**, pilih **Layar penuh** untuk menyembunyikan kartu
 
 | Tujuan | Ponsel | Mouse di Unity |
 | --- | --- | --- |
-| Memutar | Geser satu jari | Seret dengan tombol kiri |
-| Memindahkan | Geser dua jari searah | Seret dengan tombol kanan |
+| Memutar atau memiringkan | Seret satu jari ke samping atau atas dan bawah | Seret dengan tombol kiri |
+| Memindahkan | Ketuk **Geser** lalu seret satu jari, atau langsung geser dua jari searah | Seret dengan tombol kanan |
 | Mengubah ukuran | Cubit atau renggangkan dua jari | Putar roda mouse |
 
-Mulai gerakan di area model. Tombol **+** dan **−** mengubah ukuran dalam rentang 65–500%. Pada mode AR, gerakan mengikuti bidang marker. Arahkan kembali kamera ke marker yang sama jika pelacakan terputus.
+Mulai gerakan di area model. Tombol **+** dan **−** mengubah ukuran dalam rentang 65–500%. Saat memindai dari atas, model otomatis miring agar fasad terlihat. Dalam mode geser, objek mengikuti gerakan di layar, termasuk saat marker dilihat dari samping. Ketuk **Putar** untuk kembali mengubah sudut dengan satu jari. **Atur ulang** memulihkan posisi, sudut dan skala. Arahkan kembali kamera ke marker yang sama jika pelacakan terputus.
 
 ## Persiapan AR
 
@@ -52,6 +52,7 @@ Ikon menggunakan siluet Dekanat dengan empat baris jendela. [Master SVG](Design/
 | 2015 | RIP Untirta mencatat penyelesaian gedung perkantoran FT seluas sekitar 3.000 m² pada akhir 2015. Ada tahap lanjutan pada tahun berikutnya. | [RIP Untirta 2001–2025, halaman cetak 52, gambar 7.4](https://www.untirta.ac.id/wp-content/uploads/simple-file-list/Dokumen-Kampus/06-RIP-Untirta-2001-2025.pdf#page=59) |
 | 2016 | Proyek pembangunan dekanat tahap kedua mendapat pembiayaan Rp14,8 miliar dari APBN Perubahan 2016 untuk memenuhi kebutuhan fasilitas akademik dan administrasi. Nilai ini khusus untuk tahap kedua. | [Muhamad Ridwan, skripsi FT Untirta, 2017](https://eprints.untirta.ac.id/3060/) |
 | 2017 | Menristekdikti Muhammad Nasir meresmikan Gedung Dekanat pada 20 Maret. Saat peresmian, rektor menjelaskan rencana penggunaan gedung untuk layanan akademik, administrasi, auditorium, dan laboratorium bahasa. | [Berita peresmian FT](https://ft.untirta.ac.id/2017/03/20/peresmian-gedung-dekanat-ft-untirta/) |
+| 2019 | Pada 26–27 September, Program Studi Kedokteran mengadakan lokakarya untuk menyiapkan modul semester pertama dan kedua di kompleks CoE kampus Cilegon. | [Berita Untirta](https://untirta.ac.id/2019/09/27/fk-untirta-selenggarakan-workshop-sosialisasi-dan-persiapan-modul/) |
 | 2020 | Pada 30 Januari, tenaga kependidikan FT mengikuti pelatihan Microsoft Word dan Excel di laboratorium komputer Gedung Letter U. Tanggal ini mendokumentasikan pemanfaatan gedung. | [Arsip pelatihan FT](https://ft.untirta.ac.id/2020/01/30/para-tendik-ft-untirta-ikuti-pelatihan-aplikasi-ms-office/) |
 | 2021 | Pada 29 November, sivitas akademika merayakan Dies Natalis ke-37 di aula kampus Cilegon. Dalam acara penutupan, fakultas meluncurkan buku perdana *Sejarah Fakultas Teknik Untirta*. | [Dies Natalis ke-37](https://ft.untirta.ac.id/2021/11/29/dies-natalis-ke-37-fakultas-teknik-untirta/) |
 | 2026 | Pada Dies Natalis ke-42, dekan pertama Ir. Djoko Subagyo menceritakan kembali peran Direktur Utama PT Krakatau Steel Tungki Ariwibowo dalam pemberian izin pemanfaatan lahan kampus. | [Cerita para pendiri][perintis] |
@@ -65,11 +66,17 @@ Ikon menggunakan siluet Dekanat dengan empat baris jendela. [Master SVG](Design/
 
 | Gedung | Cerita yang bisa disampaikan | Tampilan di aplikasi |
 | --- | --- | --- |
-| CoE Industri Petrokimia | [Riwayat CoE](https://coe.untirta.ac.id/profil/sejarah-coe/) menghubungkan pendidikan teknik dan industri Cilegon. Pada Februari 2017, dekan dan rektor menetapkan tim pengelola. | Bab 2013 dan 2014 memperlihatkan kompleks CoE-1 dan CoE-2. Enam tampilan galeri mencakup foto kedua gedung, kunjungan, ruang pelatihan, dan denah. |
+| CoE Industri Petrokimia | [Riwayat CoE](https://coe.untirta.ac.id/profil/sejarah-coe/) menghubungkan pendidikan teknik dan industri Cilegon. Pada Februari 2017, dekan dan rektor menetapkan tim pengelola. | Bab 2013 dan 2014 memperlihatkan kompleks CoE-1 dan CoE-2. Tujuh tampilan galeri mencakup foto kedua gedung, kunjungan, ruang pelatihan, dan denah. |
 | Letter U | [Arsip FT tanggal 30 Januari 2020](https://ft.untirta.ac.id/2020/01/30/para-tendik-ft-untirta-ikuti-pelatihan-aplikasi-ms-office/) mendokumentasikan pelatihan tenaga kependidikan di laboratorium komputer. [Penelitian gedung perkuliahan](https://jurnalvokasi.ung.ac.id/jvst/index.php/jvst/article/download/38/31#page=4) juga mencatat fungsi ruang kelas dan laboratorium. | Bab 2006 dan 2020 menampilkan ilustrasi gedung tiga lantai. Galeri memuat dua foto halaman, satu foto laboratorium, foto udara, serta peta kampus 2012. |
 | BR | [Penelitian di repositori Untirta](https://eprints.untirta.ac.id/28793/) mengidentifikasi BR dan Letter U sebagai gedung perkuliahan. | Belum disertakan sebagai model tersendiri. |
 
 Tahun pembangunan Letter U dan BR serta kepanjangan BR belum terverifikasi. Tahun kegiatan dan tahun publikasi riset tidak dapat dijadikan tahun pembangunan.
+
+### Hubungan CoE dengan Fakultas Kedokteran
+
+[Proposal Pendidikan Dokter Untirta, Maret 2015, Lampiran k](https://kurnianugraha.dosen.untirta.ac.id/wp-content/uploads/sites/8/2021/07/Proposal-Kedokteran-Untirta-2015-awal.pdf) mencantumkan ruang kuliah di lantai 3 CoE-1 dan laboratorium di lantai 2 CoE-2. Daftar itu memuat fasilitas yang tersedia atau direncanakan. [Dokumen layanan kebersihan kampus, hlm. 105](https://untirta.ac.id/wp-content/uploads/2022/09/Penyedia-PT.-Rianas-Dok-2.pdf#page=105) juga mencantumkan kedua gedung di bagian Fakultas Kedokteran.
+
+[Arsip FT tahun 2017](https://ft.untirta.ac.id/2017/09/17/pelatihan-asesor-kompetensi-industri-kimia/) mencatat pelatihan asesor industri kimia di lantai 3 dan 4 CoE-2. Pada 2019, [berita Prodi Kedokteran](https://untirta.ac.id/2019/09/27/fk-untirta-selenggarakan-workshop-sosialisasi-dan-persiapan-modul/) menyebut kegiatan di CoE tanpa merinci nomor gedung. Karena itu aplikasi mempertahankan nama CoE-2 dan menjelaskan hubungan dengan FK tanpa mengasumsikan kepemilikan eksklusif atau tahun perpindahan.
 
 ## Acuan visual
 
@@ -77,7 +84,7 @@ Tahun pembangunan Letter U dan BR serta kepanjangan BR belum terverifikasi. Tahu
 
 - [Foto depan tahun 2014 dari Pemprov Banten melalui Bisnis.com](https://kabar24.bisnis.com/read/20140610/78/234905/center-of-excellence-petrokimia-peminat-sudah-anda-badan-hukum-belum-punya) menjadi acuan empat kolom jendela, lobi kaca, dan tiga baris tulisan pada CoE-1. Sayap rendah di kanan dan atap yang menjorok mengikuti foto arsip.
 - [Kunjungan BKK PII, 10 Juni 2025](https://ft.untirta.ac.id/2025/06/11/eksplorasi-sinergi-akademik-profesional-bkk-pii-sambangi-coe-petrokimia-fakultas-teknik-untirta/) memperlihatkan sudut kaca di kiri CoE-1, halaman, dan ruang pelatihan. Galeri memuat [foto halaman](Assets/Historia/Photos/coe-2025.jpg) dan [foto di dalam gedung](Assets/Historia/Photos/coe-lab.jpg).
-- Pada CoE-2, dua pintu lebar berada di kiri kanopi dan deretan jendela vertikal. [Denah kampus](Assets/Historia/Photos/denah-coe.jpg) dari [Yadi, Dewantari, dan Fadilah, hlm. 91](https://jurnalvokasi.ung.ac.id/jvst/index.php/jvst/article/download/38/31/254#page=3) membantu mengenali kedua gedung. Jarak antargedung serta sisi belakang model merupakan perkiraan.
+- [Foto CoE-2 dari pemilik proyek](Assets/Historia/Photos/coe-2-depan.png) menjadi acuan untuk bingkai merah di lantai atas, kaca sudut, unit AC luar, pintu masuk dengan ramp dan kanopi parkir hijau. Foto arsip RIP tetap tersedia untuk perbandingan. Bentuk sisi belakang, kendaraan dan detail kecil seperti emblem merupakan ilustrasi. [Denah kampus](Assets/Historia/Photos/denah-coe.jpg) dari [Yadi, Dewantari, dan Fadilah, hlm. 91](https://jurnalvokasi.ung.ac.id/jvst/index.php/jvst/article/download/38/31/254#page=3) membantu mengenali kedua gedung. Pada tampilan awal model dari arah jalan, CoE-2 dengan bingkai merah berada di kiri dan CoE-1 dengan tulisan Industri Petrokimia berada di kanan. Sudut antargedung, jarak, dan sisi belakang merupakan perkiraan dari denah dan foto. Ukuran huruf diperbesar agar terbaca di ponsel.
 
 **Letter U.** [Penelitian Yadi, Dewantari, dan Fadilah, hlm. 91–92](https://jurnalvokasi.ung.ac.id/jvst/index.php/jvst/article/download/38/31/254#page=3) menyebut Gedung Kuliah A sebagai Letter U dan Gedung Kuliah B sebagai BR. Keterangan foto eksterior menyebut gedung kuliah FT. Identifikasi Letter U mengikuti bentuk halaman dan lokasi pada denah. Sisi luar, belakang, kedalaman sayap, dan jarak antarkolom masih berupa perkiraan.
 

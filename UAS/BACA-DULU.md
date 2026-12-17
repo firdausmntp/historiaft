@@ -8,7 +8,7 @@ Buka proyek dengan Unity 6000.0.85f2. Paket demo menggunakan **satu scene AR, du
 2. Buka folder yang memuat Assets, Packages dan ProjectSettings melalui Unity Hub. Tunggu hingga dependensi selesai diimpor. Masukkan App License Key milik penguji di Window → Vuforia Configuration. Jangan membagikan berkas konfigurasi berisi kunci.
 3. Untuk webcam, pilih kamera yang tersedia pada konfigurasi Play Mode Vuforia dan izinkan akses kamera. Untuk Android, pasang Android Build Support beserta SDK, NDK dan OpenJDK.
 4. Buka `Assets/Scenes/MenuUtama.unity`, jalankan aplikasi dan pilih **Pindai Marker → Buka Kamera**. Gunakan PDF dalam folder Markers pada A4 skala 100%. Tampilkan satu gambar penuh dalam bingkai.
-5. Putar objek lewat seretan satu jari atau tombol kiri mouse. Perbesar dengan dua jari atau roda mouse. Untuk berganti model, keluarkan marker pertama lalu hadirkan marker kedua.
+5. Seret satu jari atau tombol kiri mouse ke samping untuk memutar dan ke atas atau bawah untuk memiringkan. Ketuk Geser untuk memindahkan model dengan satu jari. Pilih Putar untuk kembali. Perbesar dengan dua jari atau roda mouse. Untuk berganti model, keluarkan marker pertama lalu hadirkan marker kedua.
 
 ## Isi demo
 

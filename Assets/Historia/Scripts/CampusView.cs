@@ -17,9 +17,12 @@ namespace Historia
 
         public int Index { get; private set; }
         public float Zoom { get; private set; } = 1f;
+        public bool PanMode { get; private set; }
         float markerWidth = 0.18f;
         Camera markerCamera;
         Vector3 markerOffset;
+        float markerTilt;
+        bool frameMarker;
         Vector2 pan, frameCenter;
         float unitsPerPixel;
 
@@ -62,8 +65,17 @@ namespace Historia
             Zoom = 1f;
             pan = Vector2.zero;
             markerOffset = Vector3.zero;
-            elevation = Index switch { 1 => -11, 2 => 22, 3 => 20, _ => 12 };
-            yaw = scanning ? 0 : Index switch { 1 => -33, 2 => 19, 3 => 11, _ => -15 };
+            PanMode = false;
+            frameMarker = scanning;
+            markerTilt = 0;
+            elevation = Index switch { 1 => -11, 2 => 15, 3 => 20, _ => 12 };
+            yaw = scanning ? 0 : Index switch { 1 => -33, 2 => 6, 3 => 11, _ => -15 };
+        }
+
+        public void TogglePan()
+        {
+            CancelGesture();
+            PanMode = !PanMode;
         }
 
         public void SetVisible(bool show)
@@ -138,13 +150,17 @@ namespace Historia
             if (first != e.pointerId) return;
             a = e.position;
             if (second.HasValue) return;
-            if (e.button != PointerEventData.InputButton.Left)
+            if (PanMode || e.button != PointerEventData.InputButton.Left)
             {
                 MoveView(a - e.delta, a, 1);
                 return;
             }
             yaw -= 180f * e.delta.x / Screen.width;
-            elevation = Mathf.Clamp(elevation - 120f * e.delta.y / Screen.height, Index == 1 ? -12 : 5, 72);
+            float pitchDelta = 120f * e.delta.y / Mathf.Max(1, stage.rect.height * stage.lossyScale.y);
+            if (scanning)
+                markerTilt = Mathf.Clamp(markerTilt + pitchDelta, -65, 88);
+            else
+                elevation = Mathf.Clamp(elevation - pitchDelta, Index == 1 ? -12 : 5, 72);
         }
 
         public void OnScroll(PointerEventData e)
@@ -169,21 +185,28 @@ namespace Historia
                 return;
             }
 
-            // AR motion stays on the tracked plane, in marker-local metres.
-            if (anchorOnMarker && markerCamera && MarkerPoint(from, out var start) && MarkerPoint(to, out var end))
-                markerOffset = end + (markerOffset - start) * ratio;
-            markerOffset = Vector3.ClampMagnitude(markerOffset, markerWidth * 0.45f * Zoom);
+            // Project both fingers at the model's depth, even when the marker is edge-on.
+            if (anchorOnMarker && markerCamera)
+            {
+                Vector3 center = MarkerCenter();
+                float depth = markerCamera.WorldToScreenPoint(center).z;
+                if (depth > 0)
+                {
+                    var start = markerCamera.ScreenToWorldPoint(new Vector3(from.x, from.y, depth));
+                    var end = markerCamera.ScreenToWorldPoint(new Vector3(to.x, to.y, depth));
+                    Vector3 delta = end - start + (center - start) * (ratio - 1);
+                    markerOffset += Quaternion.Inverse(target.rotation) * delta;
+                }
+            }
+            markerOffset = Vector3.ClampMagnitude(markerOffset, markerWidth * .8f * Mathf.Max(1, Zoom));
         }
 
-        bool MarkerPoint(Vector2 pixel, out Vector3 point)
+        float PivotHeight => Index == 1 ? 4.5f : Index == 2 ? 2.4f : 1.88f;
+
+        Vector3 MarkerCenter()
         {
-            var plane = new Plane(target.up, target.position);
-            Ray ray = markerCamera.ScreenPointToRay(pixel);
-            point = Vector3.zero;
-            if (!plane.Raycast(ray, out float distance) || distance > 5) return false;
-            point = target.InverseTransformPoint(ray.GetPoint(distance));
-            point.y = 0;
-            return true;
+            float height = .005f + PivotHeight * markerWidth / 15.3f;
+            return target.position + target.rotation * (markerOffset + Vector3.up * height);
         }
 
         void LateUpdate()
@@ -214,9 +237,21 @@ namespace Historia
             if (scanning)
             {
                 if (!target) return;
-                turntable.SetPositionAndRotation(target.TransformPoint(markerOffset + Vector3.up * 0.005f),
-                    target.rotation * Quaternion.Euler(0, angle, 0));
-                turntable.localScale = Vector3.one * (markerWidth / 15.3f * Zoom);
+                if (frameMarker && markerCamera)
+                {
+                    // Frame the facade once. Subsequent camera movement must not undo a user's tilt.
+                    Vector3 eye = markerCamera.transform.position - target.position;
+                    float overhead = 90f - Vector3.Angle(target.up, eye);
+                    markerTilt = Mathf.Clamp(overhead - 22f, 0, 68);
+                    frameMarker = false;
+                }
+                float scale = markerWidth / 15.3f * Zoom;
+                Quaternion tilt = Quaternion.AngleAxis(markerTilt, Vector3.right);
+                Quaternion rotation = target.rotation * tilt * Quaternion.AngleAxis(angle, Vector3.up);
+                // Tilt around the middle of the building, not the edge of the printed image.
+                Vector3 position = MarkerCenter() - rotation * Vector3.up * (PivotHeight * scale);
+                turntable.SetPositionAndRotation(position, rotation);
+                turntable.localScale = Vector3.one * scale;
                 return;
             }
             turntable.rotation = Quaternion.Euler(0, angle, 0);
