@@ -115,9 +115,10 @@ namespace Historia
             pan = Vector2.zero;
             markerOffset = Vector3.zero;
             PanMode = false;
-            CurrentView = scanning ? ArView.Front : ArView.Free;
+            // CoE opens at the corner so the entrance and side lettering are both visible.
+            CurrentView = scanning && Index != 2 ? ArView.Front : ArView.Free;
             elevation = scanning ? 12f : Index switch { 1 => -11, 2 => 15, 3 => 20, _ => 12 };
-            yaw = scanning ? 0 : Index switch { 1 => -33, 2 => 6, 3 => 11, _ => -15 };
+            yaw = Index == 2 ? -148f : scanning ? 0 : Index switch { 1 => -33, 3 => 11, _ => -15 };
         }
 
         public void SelectArView(ArView view)
@@ -126,13 +127,18 @@ namespace Historia
             // A preset also recovers a building panned or zoomed out of the viewport.
             ResetView();
             CurrentView = view;
-            switch (view)
+            // The CoE entrance faces +Z. Keep the plan aligned with the site sketch
+            // in the top view and the sign on its -X (left) elevation.
+            bool coe = Index == 2;
+            yaw = view switch
             {
-                case ArView.Left: yaw = -90; break;
-                case ArView.Right: yaw = 90; break;
-                case ArView.Back: yaw = 180; break;
-                case ArView.Top: elevation = 90; break;
-            }
+                ArView.Front => coe ? 180 : 0,
+                ArView.Left => -90,
+                ArView.Right => 90,
+                ArView.Back => coe ? 0 : 180,
+                _ => 0
+            };
+            if (view == ArView.Top) elevation = 90;
         }
 
         public void TogglePan()

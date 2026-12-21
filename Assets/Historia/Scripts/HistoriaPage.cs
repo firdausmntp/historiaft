@@ -59,7 +59,7 @@ namespace Historia
         static readonly string[] Hints = {
             "A   Atap bertingkat       B   Tugu FT",
             "A   Jendela       B   Tangga kaca",
-            "A   CoE-2       B   CoE-1 Petrokimia",
+            "A   CoE-1       B   Petrokimia",
             "A   Palem       B   Sayap kanan"
         };
         readonly struct Milestone
@@ -116,7 +116,7 @@ namespace Historia
                 3, LetterArchive),
             new Milestone("2013", "Jejak petrokimia",
                 "Pada 27 Februari, CoE Industri Petrokimia pindah ke kampus Cilegon. Kerja sama Untirta dan Kementerian Perindustrian ini berawal dari kesepakatan pada Oktober 2012.",
-                2, "https://ft.untirta.ac.id/layanan/center-of-excellence-petrokimia/"),
+                2, "https://coe.untirta.ac.id/profil/sejarah-coe/"),
             Petrochemical,
             new Milestone("2015", "Dekanat baru",
                 "Pada akhir 2015, FT menyelesaikan tahap awal pembangunan dekanat. Gedung seluas sekitar 3.000 m² ini menambah ruang untuk dosen dan pengelola jurusan.",
@@ -156,13 +156,13 @@ namespace Historia
             new Photo(1, "Detail fasad dekanat  /  KF Map"),
             new Photo(1, "Dekanat pada malam hari. Lampu menyorot nama universitas di atas pintu masuk.  /  RIP Untirta, Gambar 7.4", CampusPlan + "#page=59", 8f/782, 374f/782),
             new Photo(1, "Dekanat dari sisi kiri. Deretan jendela membentang hingga ke sayap belakang.  /  RIP Untirta, Gambar 7.4", CampusPlan + "#page=59", 375f/782, 776f/782),
-            new Photo(2, "Tampak depan CoE-1 pada 2014. Papan nama menempati sisi kiri di atas lobi kaca.  /  Pemprov Banten via Bisnis.com", "https://kabar24.bisnis.com/read/20140610/78/234905/center-of-excellence-petrokimia-peminat-sudah-anda-badan-hukum-belum-punya"),
-            new Photo(2, "CoE-1 dari kanan. Perhatikan sayap rendah yang menjorok keluar dan atap lebar di atas deretan jendela.  /  RIP Untirta, Gambar 7.2", CampusPlan + "#page=58", 5f/686, 350f/686),
-            new Photo(2, "Arsip CoE-2 dari kanan depan. Bandingkan bingkai jendela dan area masuk dengan foto berikutnya.  /  RIP Untirta, Gambar 7.2", CampusPlan + "#page=58", 357f/686, 681f/686),
-            new Photo(2, "CoE-2 dengan bingkai merah, kaca sudut dan kanopi parkir hijau. Pintu masuk berada di sebelah kiri dinding hitam beremblem.  /  Foto referensi proyek"),
-            new Photo(2, "Kunjungan Badan Kejuruan Kimia PII pada 10 Juni 2025. Di sudut kiri CoE-1 terlihat deretan kaca biru.  /  FT Untirta", CoeVisit),
+            new Photo(2, "Pada 2014, tulisan Industri Petrokimia sudah terlihat di dinding samping gedung putih, di atas deretan kaca.  /  Pemprov Banten via Bisnis.com", "https://kabar24.bisnis.com/read/20140610/78/234905/center-of-excellence-petrokimia-peminat-sudah-anda-badan-hukum-belum-punya"),
+            new Photo(2, "Gedung Petrokimia dalam arsip Untirta. Di kanan foto terlihat sayap rendah yang menjorok keluar.  /  RIP Untirta, Gambar 7.2", CampusPlan + "#page=58", 5f/686, 350f/686),
+            new Photo(2, "Pintu masuk CoE-1 dalam arsip Untirta. Bandingkan bingkai jendela dan kanopi dengan foto berikutnya.  /  RIP Untirta, Gambar 7.2", CampusPlan + "#page=58", 357f/686, 681f/686),
+            new Photo(2, "CoE-1 dengan bingkai merah, kaca sudut dan kanopi parkir hijau. Pintu masuk berada di sebelah kiri dinding hitam beremblem.  /  Foto referensi proyek"),
+            new Photo(2, "Kunjungan Badan Kejuruan Kimia PII pada 10 Juni 2025. Di kiri foto terlihat kanopi pintu masuk, tepat di balik sudut kaca biru.  /  FT Untirta", CoeVisit),
             new Photo(2, "Ruang pelatihan CoE saat kunjungan Badan Kejuruan Kimia PII, Juni 2025.  /  FT Untirta", CoeVisit),
-            new Photo(2, "Lihat sudut kanan atas denah. Pada tampilan awal model, CoE-2 di kiri dan CoE-1 di kanan.  /  Yadi dkk., JVST", CampusStudy + "#page=3"),
+            new Photo(2, "Dua gedung CoE terlihat di kanan atas denah kampus Cilegon.  /  Yadi dkk., JVST", CampusStudy + "#page=3"),
             new Photo(3, "Halaman gedung kuliah FT di Cilegon. Dari sini terlihat selasar di kiri dan deretan jendela di ujung sayap kanan.  /  Ciomasblog", "https://ciomasblog.wordpress.com/2015/09/21/universitas-sultan-ageng-tirtayasa-untirta-banten/"),
             new Photo(3, "Selasar gedung kuliah FT dan deretan palem, 15 Februari 2006.  /  Damardp, Wikimedia Commons · CC BY-SA 3.0", LetterArchive),
             new Photo(3, "Tenaga kependidikan berlatih menggunakan Word dan Excel di laboratorium komputer Letter U pada 30 Januari 2020.  /  FT Untirta", LetterLab.Source),

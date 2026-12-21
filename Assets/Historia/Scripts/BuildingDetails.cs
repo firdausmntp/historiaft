@@ -12,10 +12,10 @@ namespace Historia
             public readonly int Photo;
             public readonly string Title, Story;
 
-            public Detail(Vector3 point, int photo, string title, string story, float upward = 0)
+            public Detail(Vector3 point, int photo, string title, string story, float upward = 0, Vector3? facing = null)
             {
                 Point = point;
-                Normal = new Vector3(0, upward, -1).normalized;
+                Normal = (facing ?? new Vector3(0, upward, -1)).normalized;
                 Photo = photo;
                 Title = title;
                 Story = story;
@@ -36,10 +36,12 @@ namespace Historia
                     "Di balik bidang kaca biru tampak garis miring anak tangga. Gedung ini diresmikan pada 20 Maret 2017.")
             },
             {
-                new Detail(new Vector3(-2.42f, 2.55f, -1.79f), 8, "CoE-2",
-                    "Kenali sudut kaca berbingkai merah. Proposal Pendidikan Dokter tahun 2015 mencantumkan laboratorium di lantai dua gedung ini."),
-                new Detail(new Vector3(2.73f, 2.05f, -1.88f), 5, "CoE-1",
-                    "Nama Industri Petrokimia terpasang di kiri, tepat di atas lobi kaca. Bandingkan dengan foto tahun 2014.")
+                new Detail(new Vector3(2.6f, 2.55f, 2.37f), 8, "CoE-1",
+                    "Proposal Pendidikan Dokter Untirta tahun 2015 mencantumkan ruang kuliah di lantai tiga gedung ini.",
+                    facing: Vector3.forward),
+                new Detail(new Vector3(-5.55f, 2.42f, 2.12f), 5, "Petrokimia",
+                    "Foto 2014 memperlihatkan tulisan di dinding samping. Pintu utama ada di balik sudut kaca, di bawah kanopi.",
+                    facing: Vector3.left + Vector3.forward)
             },
             {
                 new Detail(new Vector3(-2.49f, 3.1f, -2.88f), 13, "Deretan palem",

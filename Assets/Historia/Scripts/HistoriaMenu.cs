@@ -18,7 +18,7 @@ namespace Historia
         static readonly string[] Prompts = {
             "Pada 2021, warga FT berkumpul di aula untuk meluncurkan buku sejarah fakultas. Ketuk miniatur untuk melihat tugunya.",
             "Dari balik kaca biru terlihat tangga Dekanat. Putar gedung untuk melihat deretan jendela di sisi kirinya.",
-            "Dua gedung, dua petunjuk. Cari bingkai merah CoE-2 di kiri dan papan nama Petrokimia di kanan.",
+            "Sejak 2013, kampus Cilegon menjadi rumah CoE Industri Petrokimia. Temukan namanya di sisi gedung putih.",
             "Mengapa disebut Letter U? Miringkan miniatur sampai kamu bisa melihat bentuk atapnya dari atas."
         };
 
