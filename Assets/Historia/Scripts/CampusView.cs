@@ -18,11 +18,16 @@ namespace Historia
         public int Index { get; private set; }
         public float Zoom { get; private set; } = 1f;
         public bool PanMode { get; private set; }
+        public enum ArView { Free, Front, Left, Right, Back, Top }
+        public ArView CurrentView { get; private set; }
+        public bool HasMarker => scanning && target && markerCamera;
+        public System.Action<int> SwipePhoto;
+        public System.Action<Vector2> TapModel;
+        bool tapCandidate;
+        Vector2 press;
         float markerWidth = 0.18f;
         Camera markerCamera;
         Vector3 markerOffset;
-        float markerTilt;
-        bool frameMarker;
         Vector2 pan, frameCenter;
         float unitsPerPixel;
 
@@ -33,6 +38,16 @@ namespace Historia
         float elevation;
         float started;
         bool assembling;
+        public bool IsAssembling => assembling;
+        int lastTracked = -1;
+        // Prefab order: forecourt, structure, roof, landscaping. Reveal geometry at
+        // its original height so windows and roofs never stretch through the floor.
+        static readonly (float Begin, float End)[] Phases = {
+            (0, .14f), (.11f, .70f), (.67f, .86f), (.79f, 1)
+        };
+        readonly Renderer[] layers = new Renderer[Phases.Length];
+        MaterialPropertyBlock construction;
+        static readonly int Construction = Shader.PropertyToID("_Construction");
         bool scanning;
         bool visible = true;
         Transform target;
@@ -40,23 +55,57 @@ namespace Historia
         void Awake()
         {
             skySettings = new MaterialPropertyBlock();
+            construction = new MaterialPropertyBlock();
             sky = backdrop.GetComponent<Renderer>();
             canvas = stage.GetComponentInParent<Canvas>();
         }
 
         public void Show(int index)
         {
+            if (assembling) Reveal(1);
             Index = index;
             for (int i = 0; i < models.Length; i++)
                 models[i].gameObject.SetActive(i == Index);
             ResetView();
-            StartAssembly();
+            if (!scanning) StartAssembly();
         }
 
         void StartAssembly()
         {
             started = Time.unscaledTime;
-            assembling = true;
+            var model = models[Index];
+            for (int i = 0; i < layers.Length; i++)
+                layers[i] = model.GetChild(i).GetComponent<Renderer>();
+            Reveal(0);
+        }
+
+        void Reveal(float progress)
+        {
+            for (int i = 0; i < layers.Length; i++)
+            {
+                var layer = layers[i];
+                var timing = Phases[i];
+                float t = Mathf.InverseLerp(timing.Begin, timing.End, progress);
+                layer.enabled = t > 0;
+                if (t > 0 && t < 1)
+                {
+                    Bounds box = layer.localBounds;
+                    float height = Mathf.Lerp(box.min.y, box.max.y, Mathf.SmoothStep(0, 1, t));
+                    construction.SetVector(Construction, new Vector4(height, 1, 0, 0));
+                    layer.SetPropertyBlock(construction);
+                }
+                else layer.SetPropertyBlock(null);
+
+                // Props and lettering are separate meshes placed on their finished layer.
+                Transform parent = layer.transform;
+                for (int j = 0; j < parent.childCount; j++)
+                {
+                    var child = parent.GetChild(j).gameObject;
+                    bool ready = progress >= (i == 0 ? .88f : timing.End);
+                    if (child.activeSelf != ready) child.SetActive(ready);
+                }
+            }
+            assembling = progress < 1;
         }
 
         public void ResetView()
@@ -66,10 +115,24 @@ namespace Historia
             pan = Vector2.zero;
             markerOffset = Vector3.zero;
             PanMode = false;
-            frameMarker = scanning;
-            markerTilt = 0;
-            elevation = Index switch { 1 => -11, 2 => 15, 3 => 20, _ => 12 };
+            CurrentView = scanning ? ArView.Front : ArView.Free;
+            elevation = scanning ? 12f : Index switch { 1 => -11, 2 => 15, 3 => 20, _ => 12 };
             yaw = scanning ? 0 : Index switch { 1 => -33, 2 => 6, 3 => 11, _ => -15 };
+        }
+
+        public void SelectArView(ArView view)
+        {
+            if (!HasMarker || view == ArView.Free) return;
+            // A preset also recovers a building panned or zoomed out of the viewport.
+            ResetView();
+            CurrentView = view;
+            switch (view)
+            {
+                case ArView.Left: yaw = -90; break;
+                case ArView.Right: yaw = 90; break;
+                case ArView.Back: yaw = 180; break;
+                case ArView.Top: elevation = 90; break;
+            }
         }
 
         public void TogglePan()
@@ -90,6 +153,8 @@ namespace Historia
             markerWidth = width;
             if (scanning != active)
             {
+                if (assembling) Reveal(1);
+                lastTracked = -1;
                 scanning = active;
                 ResetView();
             }
@@ -100,7 +165,11 @@ namespace Historia
             RefreshVisibility();
             CancelGesture();
             if (!scanning) turntable.position = Vector3.zero;
-            StartAssembly();
+            if (HasMarker && lastTracked != Index)
+            {
+                lastTracked = Index;
+                StartAssembly();
+            }
         }
 
         void RefreshVisibility()
@@ -110,7 +179,11 @@ namespace Historia
 
         void OnDisable() => CancelGesture();
         void OnApplicationFocus(bool focused) { if (!focused) CancelGesture(); }
-        public void CancelGesture() => first = second = null;
+        public void CancelGesture()
+        {
+            first = second = null;
+            tapCandidate = false;
+        }
 
         public void OnInitializePotentialDrag(PointerEventData e)
         {
@@ -119,14 +192,16 @@ namespace Historia
 
         public void OnPointerDown(PointerEventData e)
         {
-            if (!visible || (scanning && !target)) return;
+            if (SwipePhoto == null && (!visible || (scanning && !target))) return;
             if (!first.HasValue)
             {
                 first = e.pointerId;
-                a = e.position;
+                press = a = e.position;
+                tapCandidate = e.button == PointerEventData.InputButton.Left;
             }
             else if (!second.HasValue && first != e.pointerId)
             {
+                tapCandidate = false;
                 second = e.pointerId;
                 lastA = a;
                 lastB = b = e.position;
@@ -137,15 +212,34 @@ namespace Historia
         {
             if (first == e.pointerId)
             {
+                bool single = tapCandidate;
+                tapCandidate = false;
                 first = second;
                 a = b;
                 second = null;
+                if (!single) return;
+                var delta = e.position - press;
+                if (SwipePhoto != null)
+                {
+                    float threshold = stage.rect.width * stage.lossyScale.x * .12f;
+                    if (Mathf.Abs(delta.x) > Mathf.Max(threshold, 1.4f * Mathf.Abs(delta.y)))
+                        SwipePhoto(delta.x < 0 ? 1 : -1);
+                }
+                else if (delta.magnitude < TapSlop) TapModel?.Invoke(e.position);
             }
             else if (second == e.pointerId) second = null;
         }
 
+        float TapSlop => 12f * stage.lossyScale.x;
+
         public void OnDrag(PointerEventData e)
         {
+            if (SwipePhoto != null) return;
+            if (tapCandidate && first == e.pointerId && TapModel != null)
+            {
+                if ((e.position - press).magnitude < TapSlop) return;
+                tapCandidate = false;
+            }
             if (second == e.pointerId) b = e.position;
             if (first != e.pointerId) return;
             a = e.position;
@@ -155,12 +249,14 @@ namespace Historia
                 MoveView(a - e.delta, a, 1);
                 return;
             }
-            yaw -= 180f * e.delta.x / Screen.width;
-            float pitchDelta = 120f * e.delta.y / Mathf.Max(1, stage.rect.height * stage.lossyScale.y);
-            if (scanning)
-                markerTilt = Mathf.Clamp(markerTilt + pitchDelta, -65, 88);
-            else
-                elevation = Mathf.Clamp(elevation - pitchDelta, Index == 1 ? -12 : 5, 72);
+            CurrentView = ArView.Free;
+            float width = Mathf.Max(1, stage.rect.width * stage.lossyScale.x);
+            float height = Mathf.Max(1, stage.rect.height * stage.lossyScale.y);
+            yaw = Mathf.Repeat(yaw - 240f * e.delta.x / width, 360f);
+            float pitchDelta = 145f * e.delta.y / Mathf.Min(width, height);
+            elevation = scanning
+                ? Mathf.Clamp(elevation - pitchDelta, -12f, 90f)
+                : Mathf.Clamp(elevation - pitchDelta, Index == 1 ? -12 : 5, 72);
         }
 
         public void OnScroll(PointerEventData e)
@@ -223,37 +319,26 @@ namespace Historia
             }
 
             float elapsed = Time.unscaledTime - started;
-            if (assembling)
-            {
-                var model = models[Index];
-                for (int i = 0; i < model.childCount; i++)
-                {
-                    float t = Mathf.SmoothStep(0, 1, (elapsed - i * 0.18f) / 0.53f);
-                    model.GetChild(i).localScale = new Vector3(1, Mathf.Max(0.001f, t), 1);
-                }
-                assembling = elapsed < (model.childCount - 1) * 0.18f + 0.53f;
-            }
-            float angle = yaw + 19 * (1 - Mathf.SmoothStep(0, 1, elapsed / 1.1f));
+            if (assembling) Reveal(elapsed / (scanning ? 2.35f : 1.1f));
             if (scanning)
             {
-                if (!target) return;
-                if (frameMarker && markerCamera)
-                {
-                    // Frame the facade once. Subsequent camera movement must not undo a user's tilt.
-                    Vector3 eye = markerCamera.transform.position - target.position;
-                    float overhead = 90f - Vector3.Angle(target.up, eye);
-                    markerTilt = Mathf.Clamp(overhead - 22f, 0, 68);
-                    frameMarker = false;
-                }
+                if (!HasMarker) return;
+                Vector3 center = MarkerCenter();
+                Transform cameraTransform = markerCamera.transform;
+                Vector3 sight = center - cameraTransform.position;
+                if (Vector3.Dot(sight, cameraTransform.forward) <= 0f) return;
+                // The marker anchors the pivot. A camera-relative orbit keeps the same
+                // facade visible whether the photograph is on a monitor or a table.
+                Quaternion facing = Quaternion.LookRotation(sight, cameraTransform.up);
+                Quaternion rotation = facing * Quaternion.AngleAxis(-elevation, Vector3.right)
+                    * Quaternion.AngleAxis(yaw, Vector3.up);
                 float scale = markerWidth / 15.3f * Zoom;
-                Quaternion tilt = Quaternion.AngleAxis(markerTilt, Vector3.right);
-                Quaternion rotation = target.rotation * tilt * Quaternion.AngleAxis(angle, Vector3.up);
-                // Tilt around the middle of the building, not the edge of the printed image.
-                Vector3 position = MarkerCenter() - rotation * Vector3.up * (PivotHeight * scale);
+                Vector3 position = center - rotation * Vector3.up * (PivotHeight * scale);
                 turntable.SetPositionAndRotation(position, rotation);
                 turntable.localScale = Vector3.one * scale;
                 return;
             }
+            float angle = yaw + 19 * (1 - Mathf.SmoothStep(0, 1, elapsed / 1.1f));
             turntable.rotation = Quaternion.Euler(0, angle, 0);
             turntable.localScale = Vector3.one;
             PositionCamera();
@@ -269,6 +354,21 @@ namespace Historia
             FrameView(center, rect.size * stage.lossyScale.x);
         }
 
+        // The model and camera have both finished moving when the page asks for its labels.
+        public bool ProjectDetail(Vector3 point, Vector3 normal, out Vector2 local)
+        {
+            local = default;
+            if (!visible || assembling || (scanning && !HasMarker)) return false;
+            var camera = scanning ? markerCamera : preview;
+            var model = models[Index];
+            var world = model.TransformPoint(point);
+            var toward = camera.orthographic ? -camera.transform.forward : (camera.transform.position - world).normalized;
+            if (Vector3.Dot(model.TransformDirection(normal), toward) < .22f) return false;
+            var screen = camera.WorldToScreenPoint(world);
+            return screen.z > camera.nearClipPlane &&
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(stage, screen, null, out local);
+        }
+
         void FrameView(Vector2 center, Vector2 pixels)
         {
             frameCenter = center;
@@ -276,8 +376,9 @@ namespace Historia
             unitsPerPixel = units;
 
             if (!sky) return;
-            var floor = preview.WorldToViewportPoint(new Vector3(0, -2.9f, 0));
-            var ellipse = new Vector4(floor.x, floor.y, 9.2f / units / preview.pixelWidth, 2.9f / units / preview.pixelHeight);
+            var floor = preview.WorldToViewportPoint(new Vector3(0, Index == 1 ? -1.15f : -.5f, 0));
+            float depth = 1.7f + Mathf.Abs(Mathf.Sin(elevation * Mathf.Deg2Rad)) * 7f;
+            var ellipse = new Vector4(floor.x, floor.y, 9f / units / preview.pixelWidth, depth / units / preview.pixelHeight);
             skySettings.SetVector("_ShadowEllipse", visible ? ellipse : Vector4.zero);
             sky.SetPropertyBlock(skySettings);
         }

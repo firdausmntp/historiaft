@@ -129,7 +129,6 @@ GameObject:
   m_Component:
   - component: {fileID: 25845945}
   - component: {fileID: 25845944}
-  - component: {fileID: 25845943}
   - component: {fileID: 25845942}
   m_Layer: 0
   m_Name: Kamera Miniatur
@@ -188,7 +187,7 @@ AudioListener:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 25845941}
+  m_GameObject: {fileID: 1698115290}
   m_Enabled: 1
 --- !u!20 &25845944
 Camera:
@@ -4809,6 +4808,7 @@ GameObject:
   - component: {fileID: 1698115293}
   - component: {fileID: 1698115292}
   - component: {fileID: 1698115291}
+  - component: {fileID: 25845943}
   m_Layer: 0
   m_Name: Historia FT
   m_TagString: Untagged
@@ -4868,6 +4868,8 @@ MonoBehaviour:
   tourSource: {fileID: 0}
   expandView: {fileID: 931645381}
   panToggle: {fileID: 1800580002}
+  zoomIn: {fileID: 1754674160}
+  zoomOut: {fileID: 1117561632}
   tabs:
   - {fileID: 2123415916}
   - {fileID: 1181148404}
@@ -4875,6 +4877,11 @@ MonoBehaviour:
   tools: {fileID: 40216039}
   scanNotice: {fileID: 644406490}
   photograph: {fileID: 1977554948}
+  narration:
+  - {fileID: 8300000, guid: afcbbf7f2ca14a129904331529c2f806, type: 3}
+  - {fileID: 8300000, guid: cb7ad66b333540d1bf59dc4662637dd5, type: 3}
+  - {fileID: 8300000, guid: a2c7001e3bed43f0ba3b20e300161557, type: 3}
+  - {fileID: 8300000, guid: ad4a649b5b414382b8b307ee65441e54, type: 3}
   markers:
   - {fileID: 2800000, guid: 850ac2604330d404b95b2e4538baeaf0, type: 3}
   - {fileID: 2800000, guid: eaef121622cd6dd45be6278dd9ad7a42, type: 3}

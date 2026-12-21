@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 namespace Historia
 {
     [ExecuteAlways]
+    [DefaultExecutionOrder(100)]
     public class HistoriaPage : MonoBehaviour
     {
         public enum Page { MenuUtama, TurSejarah, PindaiMarker, Eksplorasi }
@@ -17,12 +18,22 @@ namespace Historia
         public Text kicker, title, body, caption, leftLabel, rightLabel;
         public Button primary, secondary, headerAction, previous, next, more;
         public Button tourSource, expandView, panToggle;
+        public Button zoomIn, zoomOut;
         public Button[] tabs;
         public GameObject tools, scanNotice;
         public RawImage photograph;
         public Texture2D[] photos;
         public Texture2D[] markers;
+        public AudioClip[] narration;
         HistoriaMenu menu;
+        BuildingDetails details;
+        CampusNarration guide;
+        CampusPassport passport;
+        float lockedAt;
+        bool confirmed;
+        string stamp;
+        bool showingTarget;
+        RectTransform tabLine;
 
         static bool requestCamera;
         static int selected;
@@ -33,13 +44,23 @@ namespace Historia
         bool expanded;
         int displayedZoom;
         bool displayedPan;
+        static readonly (CampusView.ArView View, string Label, int Width)[] ViewOptions = {
+            (CampusView.ArView.Front, "Depan", 148),
+            (CampusView.ArView.Left, "Kiri", 116),
+            (CampusView.ArView.Right, "Kanan", 148),
+            (CampusView.ArView.Back, "Belakang", 188),
+            (CampusView.ArView.Top, "Atas", 128)
+        };
+        Button[] viewButtons;
+        CampusView.ArView displayedView;
+        bool showingViews;
 
         static readonly string[] Names = { "Aula Fakultas Teknik", "Gedung Dekanat", "CoE Petrokimia", "Gedung Letter U" };
         static readonly string[] Hints = {
-            "Temukan tugu di depan aula.",
-            "Cari tangga di balik kaca biru.",
-            "CoE-2 di kiri, CoE-1 Petrokimia di kanan.",
-            "Ikuti selasar yang mengitari halaman."
+            "A   Atap bertingkat       B   Tugu FT",
+            "A   Jendela       B   Tangga kaca",
+            "A   CoE-2       B   CoE-1 Petrokimia",
+            "A   Palem       B   Sayap kanan"
         };
         readonly struct Milestone
         {
@@ -59,7 +80,7 @@ namespace Historia
         const string Profile = "https://ft.untirta.ac.id/2024/01/17/profil-fakultas-teknik-untirta/";
         const string Founders = "https://ft.untirta.ac.id/2026/11/28/dies-natalis-ke-42-ft-untirta-mengenang-perjuangan-para-pendiri-memperkuat-sinergi-dan-meneguhkan-komitmen-masa-depan/";
         static readonly Milestone DeanOpening = new Milestone("2017", "Dekanat diresmikan",
-            "Pada 20 Maret, Menristekdikti Muhammad Nasir meresmikan Gedung Dekanat FT. Di sini ada layanan akademik, auditorium, dan laboratorium bahasa.",
+            "Pada 20 Maret 2017, Menristekdikti Muhammad Nasir meresmikan Gedung Dekanat FT Untirta di Cilegon. Rektor saat itu menjelaskan rencana layanan akademik dan administrasi di gedung ini.",
             1, "https://ft.untirta.ac.id/2017/03/20/peresmian-gedung-dekanat-ft-untirta/");
         static readonly Milestone HallBook = new Milestone("2021", "Sejarah dalam buku",
             "Pada 29 November, warga FT berkumpul di aula kampus Cilegon. Perayaan ulang tahun ke-37 itu ditutup dengan peluncuran buku Sejarah Fakultas Teknik Untirta.",
@@ -154,6 +175,7 @@ namespace Historia
             if (!Application.IsPlaying(gameObject)) return;
             Application.targetFrameRate = 60;
             Layout();
+            StyleInterface();
             if (page == Page.MenuUtama)
             {
                 menu = GetComponent<HistoriaMenu>();
@@ -171,17 +193,23 @@ namespace Historia
             for (int i = 0; i < tabs.Length; i++)
             {
                 int index = i;
-                tabs[i].onClick.AddListener(() => SelectTab(index));
+                tabs[i].onClick.AddListener(() => { if (tab != index) SelectTab(index); });
             }
             if (page == Page.PindaiMarker)
             {
                 // The UAS project includes only the first two AR targets.
                 if (selected >= markers.Length) selected = 0;
+                campus.SwipePhoto = Step;
+                passport = new CampusPassport(this, index => {
+                    selected = index;
+                    ShowMarker();
+                });
                 ShowMarker();
                 return;
             }
             campus.Show(selected);
             caption.text = Names[selected];
+            if (menu) menu.ShowBuilding(selected);
 
             if (page == Page.TurSejarah)
             {
@@ -190,16 +218,101 @@ namespace Historia
             }
             if (page == Page.Eksplorasi)
             {
+                details = new BuildingDetails(this, () => SelectTab(1));
+                guide = new CampusNarration(this);
+                if (requestCamera) CreateViewButtons();
                 panToggle.onClick.AddListener(campus.TogglePan);
                 expandView.onClick.AddListener(() =>
                 {
-                    if (expanded) campus.ResetView();
+                    if (expanded) ResetModel();
                     else Expand(true);
                 });
                 isScanning = requestCamera;
                 requestCamera = false;
                 SelectTab(0);
                 if (isScanning) scanner.Begin();
+            }
+        }
+
+        void StyleInterface()
+        {
+            foreach (var image in safe.GetComponentsInChildren<Image>(true))
+            {
+                if (image.type == Image.Type.Sliced) image.pixelsPerUnitMultiplier = 3.5f;
+                if (page != Page.Eksplorasi && image.transform.parent == safe && image.transform != card)
+                    image.color = Color.clear;
+            }
+            var ink = new Color32(16, 47, 84, 255);
+            title.color = ink;
+            kicker.color = new Color32(150, 83, 12, 255);
+            body.color = new Color32(52, 68, 79, 255);
+            more.image.color = Color.clear;
+            more.GetComponentInChildren<Text>(true).color = ink;
+            foreach (var button in new[] { primary, secondary })
+            {
+                if (button.image.color.r < .5f) button.image.color = ink;
+                else button.image.color = new Color32(233, 237, 236, 255);
+            }
+            if (page != Page.Eksplorasi) return;
+            // Keep the building clear, even on short screens. The zoom controls share
+            // the existing navigation strip and disappear together on the photo tab.
+            var strip = (RectTransform)tools.transform;
+            strip.SetParent(switcher, false);
+            strip.anchorMin = strip.anchorMax = new Vector2(.5f, .5f);
+            strip.anchoredPosition = Vector2.zero;
+            ((RectTransform)zoomOut.transform).anchoredPosition = new Vector2(-218, 0);
+            ((RectTransform)zoomIn.transform).anchoredPosition = new Vector2(40, 0);
+            ((RectTransform)panToggle.transform).anchoredPosition = new Vector2(198, 0);
+            var rule = new GameObject("Tab aktif", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            rule.raycastTarget = false;
+            rule.color = new Color32(224, 147, 36, 255);
+            tabLine = rule.rectTransform;
+            tabLine.SetParent(card, false);
+            tabLine.sizeDelta = new Vector2(172, 7);
+        }
+
+        void CreateViewButtons()
+        {
+            // Reuse the tracking banner, leaving the entire model area free for gestures.
+            var panel = scanner.status.rectTransform.parent;
+            viewButtons = new Button[ViewOptions.Length];
+            const int gap = 6;
+            float x = -(ViewOptions.Length - 1) * gap / 2f;
+            foreach (var option in ViewOptions) x -= option.Width / 2f;
+            for (int i = 0; i < ViewOptions.Length; i++)
+            {
+                var option = ViewOptions[i];
+                var button = Instantiate(panToggle, panel, false);
+                button.name = "Tampak " + option.Label;
+                var rect = (RectTransform)button.transform;
+                rect.sizeDelta = new Vector2(option.Width, 98);
+                rect.anchoredPosition = new Vector2(x + option.Width / 2f, 0);
+                x += option.Width + gap;
+                var label = button.GetComponentInChildren<Text>(true);
+                label.rectTransform.sizeDelta = new Vector2(option.Width - 8, 90);
+                label.text = option.Label;
+                button.onClick.AddListener(() => campus.SelectArView(option.View));
+                button.gameObject.SetActive(false);
+                viewButtons[i] = button;
+            }
+        }
+
+        void RefreshViewButtons()
+        {
+            bool show = tab == 0 && campus.HasMarker;
+            if (showingViews == show && (!show || displayedView == campus.CurrentView)) return;
+            showingViews = show;
+            displayedView = campus.CurrentView;
+            scanner.status.gameObject.SetActive(!show);
+            for (int i = 0; i < viewButtons.Length; i++)
+            {
+                var button = viewButtons[i];
+                button.gameObject.SetActive(show);
+                if (!show) continue;
+                bool selectedView = displayedView == ViewOptions[i].View;
+                button.image.color = selectedView ? Color.white : new Color32(255, 255, 255, 18);
+                button.GetComponentInChildren<Text>(true).color = selectedView
+                    ? new Color32(19, 54, 96, 255) : Color.white;
             }
         }
 
@@ -217,6 +330,8 @@ namespace Historia
                 return;
             }
             if (lastSafe != Screen.safeArea) Layout();
+            if (viewButtons != null) RefreshViewButtons();
+            if (guide != null) UpdateVisit();
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 if (menu) menu.Back();
@@ -233,22 +348,75 @@ namespace Historia
                     text.text = displayedPan ? "Putar" : "Geser";
                     text.color = displayedPan ? Color.white : new Color32(19, 54, 96, 255);
                     panToggle.image.color = displayedPan ? new Color32(23, 64, 112, 255) : Color.white;
-                    body.text = Hints[selected] + (displayedPan
-                        ? " Seret satu jari ke segala arah. Ketuk Putar untuk mengubah sudut pandang. Cubit untuk zoom hingga 5×."
-                        : " Seret untuk memutar atau memiringkan. Ketuk Geser atau seret dua jari untuk memindahkan model. Cubit untuk zoom hingga 5×.");
+                    RefreshModelText();
                     displayedZoom = 0;
                 }
                 if (displayedZoom != zoom)
                 {
                     displayedZoom = zoom;
-                    caption.text = (displayedPan ? "Mode geser" : Names[selected]) + "   /   " + zoom + "%";
+                    caption.text = zoom + "%";
                 }
             }
+        }
+
+        void LateUpdate() => details?.Project(tab == 0 && !expanded, isScanning);
+
+        void OnDestroy()
+        {
+            details?.Dispose();
+            passport?.Dispose();
+        }
+
+        void UpdateVisit()
+        {
+            bool tracked = isScanning && campus.HasMarker;
+            if (tracked != showingTarget)
+            {
+                showingTarget = tracked;
+                if (tab == 0) RefreshModelText();
+            }
+            // Ignore brief accidental recognitions as the camera moves across a page.
+            if (tracked && !confirmed && Time.unscaledTime - lockedAt >= .55f)
+            {
+                confirmed = true;
+                bool added = CampusPassport.Collect(selected, markers.Length);
+                int count = CampusPassport.Count(markers.Length);
+                string status = count == markers.Length ? "PASPOR LENGKAP" : added ? "STEMPEL BARU" : "PASPOR KAMPUS";
+                stamp = status + $"    /    {count} DARI {markers.Length}";
+                if (tab == 0) RefreshModelText();
+            }
+            guide.Tick(isScanning, tracked && confirmed && !campus.IsAssembling && tab == 0);
+        }
+
+        internal void RefreshModelText()
+        {
+            if (isScanning && !campus.HasMarker)
+            {
+                details.HidePhoto();
+                kicker.text = "PASPOR KAMPUS    /    " + CampusPassport.Count(markers.Length) + " DARI " + markers.Length;
+                title.text = "Temukan gedung";
+                body.text = "Arahkan kamera ke satu foto marker. Tahan sebentar sampai miniatur muncul dan stempel tersimpan.";
+                return;
+            }
+            if (details.Show(Names[selected])) return;
+            kicker.text = isScanning && stamp != null ? stamp : "KAMPUS CILEGON    /    MINIATUR 3D";
+            title.text = Names[selected];
+            body.text = Hints[selected] + "\n" + (campus.PanMode
+                ? "Seret untuk menggeser. Ketuk Putar untuk mengubah sudut pandang."
+                : "Ketuk huruf untuk melihat foto. Seret untuk memutar atau memiringkan. Cubit hingga 5×.");
+        }
+
+        void ResetModel()
+        {
+            details.Clear();
+            campus.ResetView();
+            RefreshModelText();
         }
 
         void Expand(bool active)
         {
             expanded = active;
+            guide.Fullscreen(active);
             card.gameObject.SetActive(!expanded);
             expandView.GetComponentInChildren<Text>().text = expanded ? "Atur ulang" : "Layar penuh";
             headerAction.GetComponentInChildren<Text>().text = expanded ? "Kembali" : "Menu utama";
@@ -338,11 +506,16 @@ namespace Historia
         void More()
         {
             if (page == Page.TurSejarah) Explore(false);
+            else if (page == Page.PindaiMarker)
+            {
+                CampusNarration.Automatic = !CampusNarration.Automatic;
+                passport.RefreshSetting();
+            }
             else if (page == Page.Eksplorasi)
             {
                 if (tab == 1) Application.OpenURL(Gallery[photoIndex].Link);
                 else if (tab == 2) Application.OpenURL(BuildingHistory.Source);
-                else campus.ResetView();
+                else ResetModel();
             }
         }
 
@@ -351,16 +524,18 @@ namespace Historia
             var image = markers[selected];
             photograph.texture = image;
             photograph.GetComponent<AspectRatioFitter>().aspectRatio = (float)image.width / image.height;
-            kicker.text = $"PANDUAN AR    /    {selected + 1} DARI {markers.Length}";
+            passport.Select(selected);
             caption.text = Names[selected];
-            title.text = "Pindai satu foto";
-            body.text = "Cetak halaman booklet pada ukuran asli atau tampilkan foto ini di layar lain. " +
-                "Pilih Buka Kamera dan arahkan ke seluruh foto. Ganti foto untuk berganti gedung.";
         }
 
         public void MarkerFound(int index)
         {
-            if (!isScanning || loading || selected == index) return;
+            if (!isScanning || loading) return;
+            lockedAt = Time.unscaledTime;
+            if (selected == index) return;
+            stamp = null;
+            confirmed = false;
+            details.Clear();
             selected = index;
             campus.Show(index);
             SelectTab(tab);
@@ -386,6 +561,8 @@ namespace Historia
                 return;
             }
             campus.Show(selected);
+            if (menu) menu.ShowBuilding(selected);
+            details?.Clear();
             caption.text = Names[selected] + (page == Page.TurSejarah ? "  /  Ilustrasi 3D" : "");
             if (page == Page.Eksplorasi) SelectTab(tab);
         }
@@ -409,7 +586,9 @@ namespace Historia
         void ShowPhoto()
         {
             var entry = Gallery[photoIndex];
+            if (entry.Building != selected) details.Clear();
             selected = entry.Building;
+            guide.Select(selected);
             photograph.texture = photos[photoIndex];
             photograph.uvRect = entry.Region;
             photograph.GetComponent<AspectRatioFitter>().aspectRatio =
@@ -419,7 +598,7 @@ namespace Historia
             caption.text = (photoIndex - first + 1) + " dari " + (last - first + 1);
             previous.gameObject.SetActive(first != last);
             next.gameObject.SetActive(first != last);
-            kicker.text = "DOKUMENTASI KAMPUS";
+            kicker.text = first == last ? "DOKUMENTASI KAMPUS" : "DOKUMENTASI    /    USAP UNTUK FOTO LAIN";
             title.text = Names[selected];
             body.text = entry.Caption;
             more.gameObject.SetActive(entry.Link != null);
@@ -432,17 +611,24 @@ namespace Historia
 
         void SelectTab(int index)
         {
+            guide.Select(selected);
             tab = index;
+            details.HidePhoto();
+            campus.CancelGesture();
+            campus.SwipePhoto = tab == 1 ? Step : null;
+            tabLine.anchoredPosition = new Vector2(((RectTransform)tabs[index].transform).anchoredPosition.x, 241);
             for (int i = 0; i < tabs.Length; i++)
             {
-                tabs[i].image.color = i == index ? new Color32(23, 64, 112, 255) : new Color32(230, 240, 249, 255);
-                tabs[i].GetComponentInChildren<Text>().color = i == index ? Color.white : new Color32(23, 64, 112, 255);
+                tabs[i].image.color = Color.clear;
+                tabs[i].GetComponentInChildren<Text>().color = i == index ? new Color32(16,47,84,255) : new Color32(83,100,115,255);
             }
             photograph.gameObject.SetActive(tab == 1);
             previous.gameObject.SetActive(!isScanning);
             next.gameObject.SetActive(!isScanning);
             campus.SetVisible(tab != 1);
             tools.SetActive(tab == 0);
+            caption.rectTransform.sizeDelta = new Vector2(tab == 0 ? 146 : 550, 77);
+            caption.rectTransform.anchoredPosition = new Vector2(tab == 0 ? -89 : 0, 1);
             expandView.gameObject.SetActive(tab == 0);
             displayedZoom = 0;
             more.gameObject.SetActive(tab != 1);
@@ -452,13 +638,19 @@ namespace Historia
             caption.text = Names[selected];
             if (tab == 1)
             {
-                photoIndex = System.Array.FindIndex(Gallery, entry => entry.Building == selected);
+                photoIndex = details.Photo >= 0 ? details.Photo :
+                    System.Array.FindIndex(Gallery, entry => entry.Building == selected);
                 ShowPhoto();
                 return;
             }
-            kicker.text = tab == 0 ? "KAMPUS CILEGON    /    ILUSTRASI 3D" : "SEJARAH    /    " + BuildingHistory.Year;
+            if (tab == 0)
+            {
+                RefreshModelText();
+                return;
+            }
+            kicker.text = "SEJARAH    /    " + BuildingHistory.Year;
             title.text = Names[selected];
-            if (tab == 2) body.text = BuildingHistory.Story;
+            body.text = BuildingHistory.Story;
         }
     }
 }

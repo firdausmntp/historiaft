@@ -12,13 +12,36 @@ Jalankan `python ci/uas.py` untuk menghasilkan dua ZIP di `Pengumpulan`. Gunakan
 
 1. **Menu Utama** menampilkan miniatur aula. Putar model atau gunakan panah untuk memilih gedung. **Tentang → Tim penyusun** menampilkan Kelompok 4 dan lima anggotanya. **Kuis** mengajak pengunjung menjawab empat pertanyaan tentang gedung, membaca penjelasan, dan melihat skor.
 2. **Mulai Tur** membawa pengunjung ke empat belas momen sejarah FT dari 1982 hingga 2026. Gunakan Lanjut atau Sebelumnya untuk berpindah tahun. Tombol **Buka sumber Untirta** atau **Buka foto arsip** membuka rujukan bab di peramban dan memerlukan internet. Teks tur dan foto tersedia secara luring. Tiap miniatur menjadi ilustrasi lokasi yang sama untuk beberapa tahun.
-3. **Pindai Marker** menampilkan empat foto yang bisa dilihat bergantian dengan panah. Buka satu foto di layar lain atau cetak [PDF empat marker](Markers/HISTORIA-FT-Marker.pdf) pada A4 dengan skala 100%. Lebar foto Aula, CoE, dan Letter U adalah 18 cm. Lebar foto Dekanat adalah 11,25 cm. Letakkan halaman mendatar. Pilih **Buka Kamera** lalu arahkan ke seluruh foto.
+3. **Pindai Marker** menampilkan empat foto yang bisa dilihat bergantian dengan usapan horizontal atau panah. Buka satu foto di layar lain atau cetak [PDF empat marker](Markers/HISTORIA-FT-Marker.pdf) pada A4 dengan skala 100%. Lebar foto Aula, CoE, dan Letter U adalah 18 cm. Lebar foto Dekanat adalah 11,25 cm. Letakkan halaman mendatar. Pilih **Buka Kamera** lalu arahkan ke seluruh foto.
 4. **Eksplorasi** menampilkan miniatur gedung sesuai foto yang dikenali Vuforia. Arahkan kamera ke halaman lain untuk berganti gedung. Jika pelacakan terputus, arahkan kembali ke foto. Tab **Foto** menampilkan dokumentasi gedung yang dipindai dan **Sejarah** menampilkan kisahnya.
 5. **Tanpa AR** membuka penampil dengan kamera virtual. Gunakan panah untuk berganti gedung atau menelusuri galeri. **Menu utama** mengakhiri eksplorasi.
+
+### Paspor dan pemandu suara
+
+Di **Pindai Marker**, ketuk ikon gedung untuk memilih foto. Stempel berwarna dan bertanda centang berarti gedung itu sudah dipindai. Paspor membaca jumlah target yang terpasang di scene, dua untuk UAS atau empat untuk versi lengkap. Mode tanpa kamera tidak menambah stempel.
+
+Saat Vuforia mengenali foto, pelataran, gedung, atap dan taman muncul selama 2,35 detik. Animasi memperlihatkan susunan miniatur dan tidak menyatakan urutan pembangunan historis. `CampusPassport` menyimpan satu stempel per gedung di PlayerPrefs setelah pelacakan stabil selama 0,55 detik. Progres tersimpan di perangkat dan bisa hilang jika data aplikasi dihapus.
+
+Narasi otomatis aktif saat pertama kali dipakai. Ketuk **Matikan** di bawah tombol **Buka Kamera** untuk mengubahnya. Aplikasi mengingat pilihan tersebut. `CampusNarration` memutar satu klip per gedung per sesi pemindaian, setelah animasi selesai di tab **Model 3D**. Saat marker hilang sebentar, suara yang sedang berjalan tetap terdengar. Mengganti gedung menghentikan klip sebelumnya. Gunakan **Putar narasi**, **Jeda**, **Lanjutkan narasi**, atau **Ulangi narasi** untuk mengatur suara. Mode tanpa kamera memakai pemutaran manual.
+
+### Dari miniatur ke foto
+
+Ketuk **A** atau **B** di tampak depan. Kartu menampilkan cerita bagian itu. Ketuk **Lihat foto** untuk membuka dokumentasi yang sesuai, lalu usap ke samping untuk menelusuri foto lain. Saat kamera aktif, galeri hanya berisi foto gedung yang dipindai. Kembali ke **Model 3D** dan ketuk ruang kosong untuk menutup detail. Jika penanda tidak tampak, keluar dari layar penuh dan pilih **Atur ulang model**.
+
+| Miniatur | A | B |
+| --- | --- | --- |
+| Aula | Atap bertingkat | Tugu FT |
+| Dekanat | Jendela | Tangga di balik kaca |
+| Kompleks CoE | CoE-2 di kiri | CoE-1 Petrokimia di kanan |
+| Letter U | Deretan palem | Sayap kanan |
+
+`BuildingDetails.cs` menghubungkan titik lokal pada prefab dengan foto. `CampusView.ProjectDetail` menghitung posisi penanda dari kamera aktif setelah model bergerak. Penanda menghilang ketika membelakangi kamera, keluar dari bingkai, atau masuk layar penuh.
 
 ### Kontrol model 3D
 
 Di **Eksplorasi → Model 3D**, pilih **Layar penuh** untuk menyembunyikan kartu informasi. Tekan **Kembali** untuk menampilkan kartu lagi tanpa kehilangan sudut pandang. Gunakan **Atur ulang** untuk memusatkan model dan mengembalikan ukurannya ke 100%.
+
+Saat marker terdeteksi, lima tombol tampilan muncul di atas model AR. Pilih **Depan**, **Kiri**, **Kanan**, **Belakang** atau **Atas**. Setiap tombol memusatkan model, mengembalikan ukuran ke 100% dan mengaktifkan mode putar. Pilih **Depan** untuk kembali dari tampilan atap. Lokasi gedung mengikuti marker, sedangkan arah pandang mengikuti kamera dan kendali pengguna. Untuk melihat sisi lain, putar model dengan jari.
 
 | Tujuan | Ponsel | Mouse di Unity |
 | --- | --- | --- |
@@ -26,7 +49,7 @@ Di **Eksplorasi → Model 3D**, pilih **Layar penuh** untuk menyembunyikan kartu
 | Memindahkan | Ketuk **Geser** lalu seret satu jari, atau langsung geser dua jari searah | Seret dengan tombol kanan |
 | Mengubah ukuran | Cubit atau renggangkan dua jari | Putar roda mouse |
 
-Mulai gerakan di area model. Tombol **+** dan **−** mengubah ukuran dalam rentang 65–500%. Saat memindai dari atas, model otomatis miring agar fasad terlihat. Dalam mode geser, objek mengikuti gerakan di layar, termasuk saat marker dilihat dari samping. Ketuk **Putar** untuk kembali mengubah sudut dengan satu jari. **Atur ulang** memulihkan posisi, sudut dan skala. Arahkan kembali kamera ke marker yang sama jika pelacakan terputus.
+Mulai gerakan di area model. Tombol **+** dan **−** mengubah ukuran dalam rentang 65–500%. Dalam mode geser, objek mengikuti gerakan di layar. Ketuk **Putar** untuk kembali mengubah sudut dengan satu jari. Arahkan kembali kamera ke marker yang sama jika pelacakan terputus.
 
 ## Persiapan AR
 
@@ -51,7 +74,7 @@ Ikon menggunakan siluet Dekanat dengan empat baris jendela. [Master SVG](Design/
 | 2014 | Pembangunan gedung CoE selesai tahun ini. Pengelolaan gedung dimulai pada 20 November. CoE menjadi tempat pendidikan, pelatihan, dan riset petrokimia. | [RIP Untirta, hlm. 51](https://untirta.ac.id/wp-content/uploads/simple-file-list/Dokumen-Kampus/06-RIP-Untirta-2001-2025.pdf#page=58) dan [riwayat pengelolaan](https://coe.untirta.ac.id/profil/sejarah-coe/) |
 | 2015 | RIP Untirta mencatat penyelesaian gedung perkantoran FT seluas sekitar 3.000 m² pada akhir 2015. Ada tahap lanjutan pada tahun berikutnya. | [RIP Untirta 2001–2025, halaman cetak 52, gambar 7.4](https://www.untirta.ac.id/wp-content/uploads/simple-file-list/Dokumen-Kampus/06-RIP-Untirta-2001-2025.pdf#page=59) |
 | 2016 | Proyek pembangunan dekanat tahap kedua mendapat pembiayaan Rp14,8 miliar dari APBN Perubahan 2016 untuk memenuhi kebutuhan fasilitas akademik dan administrasi. Nilai ini khusus untuk tahap kedua. | [Muhamad Ridwan, skripsi FT Untirta, 2017](https://eprints.untirta.ac.id/3060/) |
-| 2017 | Menristekdikti Muhammad Nasir meresmikan Gedung Dekanat pada 20 Maret. Saat peresmian, rektor menjelaskan rencana penggunaan gedung untuk layanan akademik, administrasi, auditorium, dan laboratorium bahasa. | [Berita peresmian FT](https://ft.untirta.ac.id/2017/03/20/peresmian-gedung-dekanat-ft-untirta/) |
+| 2017 | Menristekdikti Muhammad Nasir meresmikan Gedung Dekanat pada 20 Maret. Saat peresmian, rektor menjelaskan rencana layanan akademik dan administrasi di gedung ini. | [Berita peresmian FT](https://ft.untirta.ac.id/2017/03/20/peresmian-gedung-dekanat-ft-untirta/) |
 | 2019 | Pada 26–27 September, Program Studi Kedokteran mengadakan lokakarya untuk menyiapkan modul semester pertama dan kedua di kompleks CoE kampus Cilegon. | [Berita Untirta](https://untirta.ac.id/2019/09/27/fk-untirta-selenggarakan-workshop-sosialisasi-dan-persiapan-modul/) |
 | 2020 | Pada 30 Januari, tenaga kependidikan FT mengikuti pelatihan Microsoft Word dan Excel di laboratorium komputer Gedung Letter U. Tanggal ini mendokumentasikan pemanfaatan gedung. | [Arsip pelatihan FT](https://ft.untirta.ac.id/2020/01/30/para-tendik-ft-untirta-ikuti-pelatihan-aplikasi-ms-office/) |
 | 2021 | Pada 29 November, sivitas akademika merayakan Dies Natalis ke-37 di aula kampus Cilegon. Dalam acara penutupan, fakultas meluncurkan buku perdana *Sejarah Fakultas Teknik Untirta*. | [Dies Natalis ke-37](https://ft.untirta.ac.id/2021/11/29/dies-natalis-ke-37-fakultas-teknik-untirta/) |
@@ -100,3 +123,14 @@ Model dekanat mengikuti foto sudut kiri depan dari pemilik proyek serta dua foto
 - [Foto dekanat dan fasad samping dari KF Map](https://kfmap.asia/university/sultan-ageng-tirtayasa-university-campus-b-17263)
 - [Gambar 7.4, RIP Untirta](https://untirta.ac.id/wp-content/uploads/simple-file-list/Dokumen-Kampus/06-RIP-Untirta-2001-2025.pdf#page=59) memuat [foto dekanat malam hari dan sudut kiri depan](Assets/Historia/Photos/dekanat-arsip.jpg).
 - [Lambang Untirta dari LAKIP FT 2017](https://metalurgi.untirta.ac.id/wp-content/uploads/2018/11/LAKIP-FT_UNTIRTA_2017.pdf)
+
+## Kredit dan naskah narasi
+
+Keempat narasi menggunakan suara laki-laki sintetis M1 dari [Supertonic 3 buatan Supertone](https://huggingface.co/Supertone/supertonic-3), dengan bahasa Indonesia dipilih saat pembuatan audio lokal. Naskah disusun dari rujukan sejarah dan foto di atas. Audio sintetis diolah dengan penyaringan frekuensi rendah, penyesuaian volume, dan jeda pendek untuk demo pendidikan ini. Aplikasi memutar WAV lokal dan tidak memerlukan layanan suara.
+
+- **Aula** — Perhatikan tugu di depan Aula Fakultas Teknik. Pada dua puluh sembilan November dua ribu dua puluh satu, warga kampus berkumpul di sini. Di aula inilah buku Sejarah Fakultas Teknik Untirta diluncurkan.
+- **Dekanat** — Coba lihat tangga di balik kaca biru itu. Pada dua puluh Maret dua ribu tujuh belas, Menteri Muhammad Nasir meresmikan Gedung Dekanat Fakultas Teknik Untirta.
+- **CoE** — Kedua gedung pusat industri petrokimia ini punya cerita lain. Pada tahun dua ribu lima belas, proposal pendidikan dokter menyebut ruang kuliah di gedung satu, dan laboratorium di gedung dua.
+- **Letter U** — Perhatikan deretan palem di halaman gedung Letter U. Selasar terbuka menghubungkan ruang kelas di tiga lantai. Pada Januari dua ribu dua puluh, staf kampus mengikuti pelatihan di laboratorium komputer gedung ini.
+
+Untuk mengganti suara dengan rekaman tim, ganti isi WAV di `Assets/Historia/Audio` dan pertahankan berkas `.meta`. Urutan klip pada `HistoriaPage` di scene Eksplorasi adalah Aula, Dekanat, CoE, lalu Letter U.

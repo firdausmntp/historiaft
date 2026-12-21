@@ -1,5 +1,6 @@
 Shader "Historia/Diorama"
 {
+    Properties { [HideInInspector] _Construction ("Reveal", Vector) = (0,0,0,0) }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
@@ -12,6 +13,7 @@ Shader "Historia/Diorama"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            float4 _Construction;
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; };
             struct Varyings
@@ -20,6 +22,7 @@ Shader "Historia/Diorama"
                 float3 world : TEXCOORD0;
                 half3 normal : TEXCOORD1;
                 float2 surface : TEXCOORD2;
+                float height : TEXCOORD3;
                 half4 color : COLOR;
             };
             Varyings Vert(Attributes input)
@@ -29,6 +32,7 @@ Shader "Historia/Diorama"
                 output.positionCS = TransformWorldToHClip(output.world);
                 output.normal = TransformObjectToWorldNormal(input.normalOS);
                 output.color = input.color;
+                output.height = input.positionOS.y;
                 float3 axis = abs(input.normalOS);
                 if (axis.y > max(axis.x, axis.z))
                     output.surface = input.positionOS.xz;
@@ -88,7 +92,15 @@ Shader "Historia/Diorama"
                 half diffuse = saturate(dot(input.normal, sun.direction)) * sun.shadowAttenuation;
                 half3 ambient = lerp(half3(0.22,0.24,0.30), half3(0.65,0.73,0.83), input.normal.y * 0.5 + 0.5);
                 half3 paint = Finish(input.surface, input.color.rgb, input.color.a * 255.0);
-                return half4(paint * (ambient + diffuse * half3(0.70,0.62,0.48)), 1);
+                half3 lit = paint * (ambient + diffuse * half3(0.70,0.62,0.48));
+                if (_Construction.y > 0)
+                {
+                    float below = _Construction.x - input.height;
+                    clip(below);
+                    float edge = 1 - smoothstep(0, max(0.035, fwidth(input.height) * 1.6), below);
+                    lit = lerp(lit, half3(1.0, .59, .12), edge);
+                }
+                return half4(lit, 1);
             }
             ENDHLSL
         }

@@ -14,11 +14,21 @@ Tenggat Senin, 28 Desember 2026 pukul 23.59 WIB. Satu folder Drive untuk seluruh
 
 | Skenario | Hasil yang dicari | Hasil aktual dan catatan |
 | --- | --- | --- |
-| Pindai Aula | Model Aula muncul di atas foto. | Belum diuji |
+| Pindai Aula di meja lalu di layar tegak | Saat pertama kali terdeteksi, bagian depan Aula dan tugu terlihat. | Belum diuji |
+| Pilih Atas lalu Depan | Atap terlihat, lalu fasad kembali pada skala 100%. | Belum diuji |
+| Pilih Kiri, Kanan dan Belakang | Ketiga sisi berbeda. Pusat miniatur tetap mengikuti foto. | Belum diuji |
+| Seret vertikal dan horizontal di mode putar | Kemiringan dan arah dapat diubah, termasuk saat layar penuh. | Belum diuji |
 | Putar dan perbesar | Model berputar dan skala berubah mengikuti kontrol. | Belum diuji |
+| Ketuk B di Dekanat dan pilih Lihat foto | Foto tampak depan terbuka. Usap ke samping untuk melihat detail fasad. | Belum diuji |
+| Seret mulai dari penanda, lalu buka layar penuh | Model berputar tanpa membuka cerita. Penanda hilang di layar penuh. | Belum diuji |
 | Singkirkan foto | Model hilang dan panduan pindai muncul. | Belum diuji |
 | Pindai Dekanat | Model, dokumentasi dan sejarah beralih ke Dekanat. | Belum diuji |
 | Tutup dan buka ulang pemindai | Kamera dapat dipakai kembali. | Belum diuji |
+| Pindai Aula dan tahan kamera | Pelataran, gedung, atap, dan taman muncul bertahap. Narasi terdengar setelah animasi. | Belum diuji |
+| Hilangkan dan hadirkan kembali marker yang sama | Stempel tetap satu. Narasi dan animasi tidak mulai dari awal. | Belum diuji |
+| Jeda, lanjutkan, lalu ganti gedung | Suara bisa dijeda di layar penuh. Narasi lama berhenti saat gedung berganti. | Belum diuji |
+| Pindai kedua gedung dan buka kembali aplikasi | Paspor UAS menampilkan dua centang. Tanpa AR saja tidak menambah stempel. | Belum diuji |
+| Matikan narasi otomatis dan pindai lagi | Suara hanya terdengar setelah mengetuk Putar narasi. | Belum diuji |
 
 Catat tanggal, perangkat, versi Android atau Editor, dan kondisi cahaya saat pengujian.
 

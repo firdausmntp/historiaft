@@ -15,6 +15,21 @@ namespace Historia
         View view;
         HistoriaPage page;
         string homeKicker, homeTitle, homeBody;
+        static readonly string[] Prompts = {
+            "Pada 2021, warga FT berkumpul di aula untuk meluncurkan buku sejarah fakultas. Ketuk miniatur untuk melihat tugunya.",
+            "Dari balik kaca biru terlihat tangga Dekanat. Putar gedung untuk melihat deretan jendela di sisi kirinya.",
+            "Dua gedung, dua petunjuk. Cari bingkai merah CoE-2 di kiri dan papan nama Petrokimia di kanan.",
+            "Mengapa disebut Letter U? Miringkan miniatur sampai kamu bisa melihat bentuk atapnya dari atas."
+        };
+
+        public void ShowBuilding(int index)
+        {
+            homeKicker = $"FT UNTIRTA    /    CILEGON    /    0{index + 1}";
+            homeBody = Prompts[index];
+            if (view != View.Home) return;
+            page.kicker.text = homeKicker;
+            page.body.text = homeBody;
+        }
         int question, score, homeBuilding;
         Vector2 titleSize, bodySize, titlePosition, bodyPosition;
 
@@ -32,9 +47,9 @@ namespace Historia
         public void Bind(HistoriaPage owner)
         {
             page = owner;
-            homeKicker = page.kicker.text;
-            homeTitle = page.title.text;
-            homeBody = page.body.text;
+            homeTitle = page.title.text.Replace("#1A619F", "#94500E");
+            page.title.text = homeTitle;
+            page.campus.TapModel = _ => { if (view == View.Home) page.Explore(false); };
             titleSize = page.title.rectTransform.sizeDelta;
             titlePosition = page.title.rectTransform.anchoredPosition;
             bodySize = page.body.rectTransform.sizeDelta;

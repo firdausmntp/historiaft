@@ -41,8 +41,8 @@ Perbesar kode di editor teks. Tunjukkan satu fungsi setiap kali agar terbaca.
 
 1. **HistoriaScan.cs → Begin dan Register.** “Setelah ada izin kamera dan Vuforia siap, Register membaca setiap tekstur pada daftar markers. CreateImageTarget menerima foto, lebar cetak dalam meter dan nama unik. Untuk demo ini, indeks nol adalah Aula selebar 18 cm dan indeks satu adalah Dekanat selebar 11,25 cm.”
 2. **HistoriaScan.cs → RefreshTarget.** “Objek yang masih terlacak tetap aktif. Saat foto lain dikenali, indeks baru dikirim ke MarkerFound. Ketika tidak ada target terlacak, model disembunyikan sampai foto ditemukan lagi.”
-3. **HistoriaPage.cs → MarkerFound dan SelectTab.** “Indeks yang sama memilih gedung beserta foto dan cerita sejarahnya. Inilah alasan urutan foto pada panduan harus sama dengan daftar marker di pemindai.”
-4. **CampusView.cs → OnDrag, MoveView, LateUpdate.** “Seretan memutar model. Gerakan mencubit mengatur skala sampai lima kali. LateUpdate menerapkan posisi serta rotasi marker pada miniatur.”
+3. **HistoriaPage.cs → MarkerFound dan UpdateVisit.** “Indeks marker memilih model, foto, dan suara. Setelah pelacakan stabil, paspor menyimpan satu stempel di perangkat. Narasi diputar setelah animasi selesai.”
+4. **CampusView.cs → OnDrag, SelectArView, MoveView, LateUpdate.** “Posisi miniatur mengikuti marker. Untuk menampilkan bagian depan, kami memakai arah dari kamera ke pusat model. Seretan mengubah sudut pandang dan gerakan mencubit mengatur ukuran sampai lima kali. Tombol Depan mengembalikan tampilan awal.”
 5. Buka prefab **Aula → Pelataran** dan tunjukkan bangku serta lampu. “Kami memakai dua model siap pakai dari KayKit City Builder Bits karya Kay Lousberg. Keduanya berlisensi CC0. Model gedung merupakan ilustrasi berdasarkan foto kampus.” Tampilkan `Design/KayKit/LICENSE.txt`.
 
 ## 03.15–05.05 · Demo langsung
@@ -51,11 +51,11 @@ Rekam satu rangkaian dengan kamera aktif. Pastikan tangan, lembar marker, dan mo
 
 | Waktu | Aksi yang direkam | Hal yang dijelaskan |
 | --- | --- | --- |
-| 03.15–03.35 | Menu utama → Pindai Marker → Buka Kamera. | Tunjukkan kedua pilihan marker dan izin kamera jika muncul. |
-| 03.35–04.05 | Arahkan ke Aula, lalu putar miniatur dengan satu jari. | Perlihatkan tugu, pelataran, dan bangku. Buka Sejarah untuk mengaitkan aula dengan peluncuran buku sejarah FT pada 2021. |
+| 03.15–03.35 | Menu utama → Pindai Marker → Buka Kamera. | Perlihatkan dua ikon paspor, pengaturan narasi dan izin kamera jika muncul. |
+| 03.35–04.05 | Pindai Aula. Tunggu sampai atap dan taman muncul. Perlihatkan tugu dan bangku, lalu putar model. | Biarkan narasi terdengar tanpa suara pembicara selama sekitar 14 detik. Tunjukkan kaitan aula dengan peluncuran buku sejarah FT pada 2021. |
 | 04.05–04.25 | Kembali ke Model 3D, keluarkan foto Aula dari bingkai, lalu hadirkan foto Dekanat. | Tunjukkan respons saat kehilangan pelacakan dan pergantian objek tanpa memuat ulang scene. |
-| 04.25–04.55 | Perbesar miniatur Dekanat, kemudian atur ulang. | Tunjukkan jendela, bidang kaca, serta hubungan dengan foto dokumentasi. Tunjukkan tanggal peresmian 20 Maret 2017. |
-| 04.55–05.05 | Perlihatkan kembali dua lembar marker dan tutup pemindai. | Ringkas dua interaksi utama, yaitu memutar dan mengubah skala. |
+| 04.25–04.55 | Perbesar Dekanat, atur ulang, lalu ketuk B dan Lihat foto. | Tunjukkan jendela, bidang kaca, serta hubungan dengan foto dokumentasi. Tunjukkan tanggal peresmian 20 Maret 2017. |
+| 04.55–05.05 | Kembali ke Menu utama → Pindai Marker. Perlihatkan stempel yang tersimpan. | Ringkas dua interaksi utama, yaitu memutar dan mengubah skala. |
 
 ## 05.05–05.40 · Hasil dan penutup
 
@@ -63,4 +63,4 @@ Sebutkan perangkat yang benar-benar dipakai, kondisi pencahayaan, dan hasil peng
 
 > Melalui dua foto, pengguna bisa mengenali bentuk gedung dan menemukan cerita yang berkaitan dengannya. Dokumentasi kampus dan rujukan sejarah dapat diakses dari aplikasi. Terima kasih sudah mengikuti tur HISTORIA FT bersama Kelompok 4.
 
-Tampilkan kredit FT Untirta, sumber foto pada lembar marker, Kay Lousberg, Unity dan Vuforia. Sesudah penyuntingan, periksa durasi akhir 3–10 menit. Unggah ke YouTube dengan status **Unlisted** atau **Public** dan salin tautan video yang bisa dibuka tanpa akun kelompok.
+Tampilkan kredit FT Untirta, sumber foto pada lembar marker, Kay Lousberg, Unity dan Vuforia. Untuk suara sintetis, cantumkan Supertonic 3 dari Supertone (suara laki-laki M1, bahasa Indonesia). Tautannya ada di bagian kredit narasi dalam Rujukan.md pada ZIP. Sesudah penyuntingan, periksa durasi akhir 3–10 menit. Unggah ke YouTube dengan status **Unlisted** atau **Public** dan salin tautan video yang bisa dibuka tanpa akun kelompok.

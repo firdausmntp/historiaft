@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import sys
+import wave
 import zipfile
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -144,6 +145,17 @@ def check():
         scene = read(PROJECT / path)
         if Path(path).stem == "MenuUtama":
             check_menu(scene)
+        if Path(path).stem == "Eksplorasi":
+            audio = re.search(r"^  narration:\n((?:  - .*\n)+)", scene, re.MULTILINE)
+            require(audio, "Daftar narasi belum terpasang di Eksplorasi.")
+            clips = re.findall(r"fileID: 8300000, guid: ([0-9a-f]{32})", audio[1])
+            expected_clips = []
+            for name in ("Aula", "Dekanat", "CoE", "LetterU"):
+                clip = PROJECT / f"Assets/Historia/Audio/{name}.wav"
+                expected_clips.append(read(Path(f"{clip}.meta")).split("guid: ", 1)[1].splitlines()[0])
+                with wave.open(str(clip), "rb") as wav:
+                    require(wav.getnframes() > 0, f"Narasi kosong: {name}")
+            require(clips == expected_clips, "Periksa urutan narasi pada scene Eksplorasi.")
         if Path(path).stem in UAS_SCENES:
             markers = re.search(r"^  markers:\n((?:  - .*\n)+)", scene, re.MULTILINE)
             targets = re.findall(r"guid: ([0-9a-f]{32})", markers[1]) if markers else []
