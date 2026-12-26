@@ -4,6 +4,8 @@
 
 Sesuaikan pembicara dengan [pembagian peran](../PERAN.md) yang disepakati. Bagian dalam tanda kutip adalah contoh narasi. Gunakan satu perangkat Android atau webcam Unity Editor yang sudah diuji. Rekam layar dan suara tanpa memperlihatkan kunci Vuforia, akun, atau kredensial.
 
+**Untuk presentasi kelas**, gunakan [catatan pembicara dan empat visual gedung](PRESENTASI.md) beserta [empat foto penanda](../Markers/HISTORIA-FT-Marker.pdf). Untuk video UAS di bawah, gunakan [dua foto penanda](../Markers/HISTORIA-FT-UAS.pdf) dan paket UAS. Jika memakai APK lengkap, tunjukkan dua dari empat target untuk demonstrasi dan sebutkan jumlah sebenarnya.
+
 ## 00.00–00.45 · Tim dan tugas
 
 Tampilkan judul, nama, NIM, dan peran. Setiap anggota memperkenalkan diri lalu menjelaskan satu kontribusi pribadi. Gunakan pekerjaan yang benar-benar dilakukan.
@@ -51,8 +53,8 @@ Rekam satu rangkaian dengan kamera aktif. Pastikan tangan, lembar marker, dan mo
 
 | Waktu | Aksi yang direkam | Hal yang dijelaskan |
 | --- | --- | --- |
-| 03.15–03.35 | Menu utama → Pindai Marker → Buka Kamera. | Perlihatkan dua ikon paspor, pengaturan narasi dan izin kamera jika muncul. |
-| 03.35–04.05 | Pindai Aula. Tunggu sampai atap dan taman muncul. Perlihatkan tugu dan bangku, lalu putar model. | Biarkan narasi terdengar tanpa suara pembicara selama sekitar 14 detik. Tunjukkan kaitan aula dengan peluncuran buku sejarah FT pada 2021. |
+| 03.15–03.35 | Dari menu utama pilih Pindai Marker, lalu Buka Kamera. | Tunjukkan paspor sesuai versi, pengaturan narasi dan izin kamera jika muncul. |
+| 03.35–04.05 | Pindai Aula. Setelah atap muncul, putar sedikit agar tiang bendera bergeser dari pandangan. Perbesar lambang Untirta di atas pintu dan tunjukkan tugu di halaman. | Beri waktu sekitar 14 detik untuk narasi. Jelaskan bahwa pada 29 November 2021, FT meluncurkan buku sejarah fakultas di Aula saat Dies Natalis ke-37. |
 | 04.05–04.25 | Kembali ke Model 3D, keluarkan foto Aula dari bingkai, lalu hadirkan foto Dekanat. | Tunjukkan respons saat kehilangan pelacakan dan pergantian objek tanpa memuat ulang scene. |
 | 04.25–04.55 | Perbesar Dekanat, atur ulang, lalu ketuk B dan Lihat foto. | Tunjukkan jendela, bidang kaca, serta hubungan dengan foto dokumentasi. Tunjukkan tanggal peresmian 20 Maret 2017. |
 | 04.55–05.05 | Kembali ke Menu utama → Pindai Marker. Perlihatkan stempel yang tersimpan. | Ringkas dua interaksi utama, yaitu memutar dan mengubah skala. |
