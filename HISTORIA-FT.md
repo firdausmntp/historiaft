@@ -124,7 +124,7 @@ Model dekanat mengikuti foto sudut kiri depan dari pemilik proyek serta dua foto
 - [Foto aula dan tugu FT Untirta melalui IDN Times Banten](https://banten.idntimes.com/life/education/fakultas-jurusan-dan-akreditasi-di-untirta-c1c2-01-d37wh-0cch5l)
 - [Foto dekanat dan fasad samping dari KF Map](https://kfmap.asia/university/sultan-ageng-tirtayasa-university-campus-b-17263)
 - [Gambar 7.4, RIP Untirta](https://untirta.ac.id/wp-content/uploads/simple-file-list/Dokumen-Kampus/06-RIP-Untirta-2001-2025.pdf#page=59) memuat [foto dekanat malam hari dan sudut kiri depan](Assets/Historia/Photos/dekanat-arsip.jpg).
-- [Lambang Untirta dari LAKIP FT 2017](https://metalurgi.untirta.ac.id/wp-content/uploads/2018/11/LAKIP-FT_UNTIRTA_2017.pdf)
+- [Lambang Untirta pada fasad Aula](Assets/Historia/Photos/untirta.png) berasal dari berkas transparan `LOGO_ORIGINAL.png` dalam paket logo universitas yang disediakan kelompok. Unity memakai kanal alfa PNG pada komponen RawImage dan membatasi tekstur saat impor hingga 512 piksel.
 
 ## Kredit dan naskah narasi
 
