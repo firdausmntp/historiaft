@@ -6,7 +6,9 @@ Buka `Assets/Scenes/MenuUtama.unity` di Unity 6000.0.85f2 dan tekan Play. Gunaka
 
 Proyek utama mempertahankan empat marker. Versi UAS membatasi AR pada Aula dan Dekanat di scene Eksplorasi. Gunakan [PDF dua marker](Markers/HISTORIA-FT-UAS.pdf). Dua interaksi utama untuk demo adalah rotasi dan skala. Di pelataran kedua gedung terdapat [model siap pakai dari KayKit](Design/KayKit/README.md).
 
-Jalankan `python ci/uas.py` untuk menghasilkan dua ZIP di `Pengumpulan`. Gunakan `HISTORIA-FT-UAS-Lokal.zip` dengan SDK Vuforia untuk bekerja. Salinan dalam `Kelompok_4_HISTORIA_FT` ditujukan untuk Drive dan memuat petunjuk pemasangan SDK terpisah. Perbarui [peran](PERAN.md), lihat [naskah demo](UAS/VIDEO.md), dan ikuti [daftar pengumpulan](UAS/PENGUMPULAN.md).
+Jalankan `python ci/uas.py` untuk menghasilkan dua ZIP di `Pengumpulan`. Gunakan `HISTORIA-FT-UAS-Lokal.zip` dengan SDK Vuforia untuk bekerja. Salinan dalam `Kelompok_4_HISTORIA_FT` ditujukan untuk Drive dan memuat petunjuk pemasangan SDK terpisah. Lihat [pembagian peran](PERAN.md) dan [daftar pengumpulan](UAS/PENGUMPULAN.md).
+
+Untuk presentasi, buka [PowerPoint](UAS/HISTORIA-FT.pptx), [pegangan ponsel](UAS/Catatan.pdf), [panduan kelas](UAS/PRESENTASI.md) atau [naskah video](UAS/VIDEO.md). [Bagian Firdaus](UAS/FIRDAUS.md) mencakup aset 3D dan marker pada slide 4–5.
 
 ## Alur pengunjung
 

@@ -4,6 +4,10 @@
 
 Tenggat Senin, 28 Desember 2026 pukul 23.59 WIB. Satu folder Drive untuk seluruh kelompok. Kelima anggota wajib mengirim URL folder yang sama secara individual.
 
+## Pembagian kerja
+
+Sirrul menyiapkan build dan penjelasan sistem. Firdaus membawa aset dan dua marker. Lano memeriksa antarmuka dan interaksi. Zidan merekam demo, menyunting video serta mengunggahnya ke YouTube. Adim mencatat hasil uji, menyusun bagan dan jurnal, mengisi dokumen tautan serta memeriksa folder Drive. Gunakan [slide](HISTORIA-FT.pptx) dan [pegangan pembicara](Catatan.pdf).
+
 ## Sebelum merekam
 
 - [ ] Konfirmasi ide unik dengan kelas dan peran nyata dengan kelima anggota di [PERAN.md](../PERAN.md).
@@ -30,13 +34,13 @@ Tenggat Senin, 28 Desember 2026 pukul 23.59 WIB. Satu folder Drive untuk seluruh
 | Pindai kedua gedung dan buka kembali aplikasi | Paspor UAS menampilkan dua centang. Tanpa AR saja tidak menambah stempel. | Belum diuji |
 | Matikan narasi otomatis dan pindai lagi | Suara hanya terdengar setelah mengetuk Putar narasi. | Belum diuji |
 
-Catat tanggal, perangkat, versi Android atau Editor, dan kondisi cahaya saat pengujian.
+Adim mencatat tanggal, perangkat, versi Android atau Editor, jarak, kondisi cahaya serta jumlah percobaan dan keberhasilan untuk setiap marker. Hasil simulasi kendali di Unity dicatat terpisah.
 
 ## Menyiapkan folder bersama
 
 Jalankan `python ci/uas.py` dari root proyek untuk menyusun folder lokal di `Pengumpulan/Kelompok_4_HISTORIA_FT`. ZIP memuat sumber Unity, dua target, sumber model KayKit beserta lisensi dan petunjuk pemulihan dependensi. SDK Vuforia, kunci lisensi, riwayat Git dan direktori cache lokal dikecualikan. Ekspor ulang setelah ada perubahan pada scene atau kode.
 
-- [ ] Tinjau dan perbarui `PERAN.md` sebelum ekspor terakhir.
+- [ ] Tinjau `PERAN.md` sebelum ekspor terakhir.
 - [ ] Setelah video berdurasi 3–10 menit diunggah dengan status Unlisted atau Public, isi `Tautan-YouTube.txt` di folder pengumpulan. Jangan kumpulkan dokumen kosong.
 - [ ] Tambahkan APK jika dibuat. Demo webcam Editor juga diperbolehkan.
 - [ ] Buat satu folder Google Drive **Kelompok_4_HISTORIA_FT** dan unggah ZIP, PDF marker, dokumen peran, tautan YouTube, serta APK jika ada.

@@ -1,68 +1,127 @@
 # Naskah video HISTORIA FT
 
-**Target durasi 5 menit 40 detik · Kelompok 4 · Sistem Multimedia A**
+**Kelompok 4, Sistem Multimedia A**
 
-Sesuaikan pembicara dengan [pembagian peran](../PERAN.md) yang disepakati. Bagian dalam tanda kutip adalah contoh narasi. Gunakan satu perangkat Android atau webcam Unity Editor yang sudah diuji. Rekam layar dan suara tanpa memperlihatkan kunci Vuforia, akun, atau kredensial.
+Durasi sasaran 6 menit 20 detik. Gunakan [PowerPoint](HISTORIA-FT.pptx) untuk pengantar, visual dan penjelasan. Beralih ke kode asli dan rekaman kamera saat bagian teknis. Siapkan [PDF dua marker](../Markers/HISTORIA-FT-UAS.pdf) dan paket UAS.
 
-**Untuk presentasi kelas**, gunakan [catatan pembicara dan empat visual gedung](PRESENTASI.md) beserta [empat foto penanda](../Markers/HISTORIA-FT-Marker.pdf). Untuk video UAS di bawah, gunakan [dua foto penanda](../Markers/HISTORIA-FT-UAS.pdf) dan paket UAS. Jika memakai APK lengkap, tunjukkan dua dari empat target untuk demonstrasi dan sebutkan jumlah sebenarnya.
+| Slide | Waktu | Pembicara | Topik |
+| --- | --- | --- | --- |
+| 1 | 00:00–00:15 | Sirrul | HISTORIA FT |
+| 2 | 00:15–00:45 | Sirrul | Tim HISTORIA FT |
+| 3 | 00:45–01:15 | Sirrul | Apa hubungan Aula dengan buku sejarah FT? |
+| 4 | 01:15–01:35 | Firdaus | Dua foto untuk dua miniatur |
+| 5 | 01:35–02:00 | Firdaus | Bangku dan lampu di pelataran |
+| 6 | 02:00–02:55 | Sirrul | Bagaimana kamera memilih gedung? |
+| 7 | 02:55–03:40 | Lano | Menelusuri tangga kaca Dekanat |
+| 8 | 03:40–05:10 | Zidan | Demo pemindaian Aula dan Dekanat |
+| 9 | 05:10–05:45 | Adim | Apa yang sudah diuji di Unity? |
+| 10 | 05:45–06:20 | Adim | Apa yang diingat setelah melihat Aula? |
 
-## 00.00–00.45 · Tim dan tugas
+## Petunjuk untuk Zidan
 
-Tampilkan judul, nama, NIM, dan peran. Setiap anggota memperkenalkan diri lalu menjelaskan satu kontribusi pribadi. Gunakan pekerjaan yang benar-benar dilakukan.
+- Rekam layar mendatar untuk slide dan kode. Saat demo, pertahankan seluruh layar ponsel agar marker, kontrol, dan pergantian target terlihat. Jangan tampilkan kunci Vuforia atau identitas akun.
+- Rekam suara tiap anggota sesuai [pembagian peran](../PERAN.md). Jaga agar suara narator aplikasi tidak bertumpuk dengan suara pembicara.
+- Gunakan hasil pemindaian yang benar-benar terjadi. Jika memakai APK lengkap, jelaskan bahwa dua dari empat target dipilih untuk demo. Paspor paket lengkap memiliki empat slot.
+- Teks kutipan bisa langsung dibaca. Arahan di luar kutipan untuk proses rekaman.
 
-- Emejleano Rusmin Nggepo — koordinasi dan integrasi scene Unity.
-- Muhammad Zidan Heiqmatyar — izin kamera dan Image Target Vuforia.
-- Sirrul Fatih Ahdiat — prefab, aset KayKit, dan kontrol 3D.
-- Firdaus Satrio Utomo — antarmuka, dokumentasi foto, dan rujukan sejarah.
-- Adim Agus Sugianto — pengujian, rekaman, dan dokumentasi.
+## 00:00–00:15 · Sirrul · Slide 1
 
-## 00.45–01.20 · Konsep
+**HISTORIA FT**
 
-Tampilkan menu, satu halaman tur, lalu dua foto cetak.
+Mulai dari lambang di atas pintu Aula. Beri jeda setelah pertanyaan.
 
-> Apa hubungan aula dengan buku sejarah Fakultas Teknik? Di mana kegiatan administrasi fakultas berlangsung? Kami membuat HISTORIA FT agar pengguna bisa menghubungkan peristiwa dengan gedungnya. Saat kamera mengenali foto, miniatur muncul di atas gambar. Kita bisa melihat bentuknya dari berbagai sudut dan membuka arsip tentang lokasi tersebut.
+> Selamat datang di HISTORIA FT. Saya Sirrul Fatih Ahdiat dari Kelompok 4, kelas A, Sistem Multimedia. Ada yang mengenali Aula Fakultas Teknik ini? Apa hubungan gedung ini dengan buku sejarah FT Untirta?
 
-## 01.20–02.00 · Alur dan arsitektur
+## 00:15–00:45 · Sirrul · Slide 2
 
-Buka Build Settings dan perlihatkan empat scene. Tunjuk **Eksplorasi** sebagai satu-satunya scene tempat demo AR berlangsung.
+**Tim HISTORIA FT**
 
-```text
-MenuUtama ──→ PindaiMarker ──→ Eksplorasi
-   └────────→ TurSejarah ────→ PindaiMarker
+Tampilkan kelima kartu. Sirrul memperkenalkan tim, lalu tiap anggota mengisi suara pada bagiannya.
 
-Kamera → Vuforia → HistoriaScan → HistoriaPage → CampusView
-                      │                └──────→ Foto dan Sejarah
-                      └──── status pelacakan ─→ posisi miniatur
-```
+> Saya memimpin pengembangan AR, mengelola repositori dan menyatukan aplikasi di Unity. Firdaus menyiapkan aset tiga dimensi dan foto marker. Emejleano, yang biasa kami panggil Lano, menangani antarmuka dan interaksi. Zidan merekam demo dan menyunting video. Adim menguji aplikasi, menyusun bagan alur dan jurnal, serta menyiapkan dokumen pengumpulan.
 
-> Menu utama memberi pilihan untuk mengikuti tur atau langsung memindai. Di panduan, kita bisa melihat contoh marker. Saat Buka Kamera dipilih, HistoriaPage membuka scene Eksplorasi. Pemindai mengurus Vuforia, sedangkan CampusView mengatur model dan gerakan pengguna. Mode tanpa kamera bisa dipakai untuk mempelajari empat bangunan.
+## 00:45–01:15 · Sirrul · Slide 3
 
-## 02.00–03.15 · Logika utama dan aset
+**Apa hubungan Aula dengan buku sejarah FT?**
 
-Perbesar kode di editor teks. Tunjukkan satu fungsi setiap kali agar terbaca.
+Tunjuk atap Aula, lalu tanggal peluncuran buku. Alihkan ke Firdaus.
 
-1. **HistoriaScan.cs → Begin dan Register.** “Setelah ada izin kamera dan Vuforia siap, Register membaca setiap tekstur pada daftar markers. CreateImageTarget menerima foto, lebar cetak dalam meter dan nama unik. Untuk demo ini, indeks nol adalah Aula selebar 18 cm dan indeks satu adalah Dekanat selebar 11,25 cm.”
-2. **HistoriaScan.cs → RefreshTarget.** “Objek yang masih terlacak tetap aktif. Saat foto lain dikenali, indeks baru dikirim ke MarkerFound. Ketika tidak ada target terlacak, model disembunyikan sampai foto ditemukan lagi.”
-3. **HistoriaPage.cs → MarkerFound dan UpdateVisit.** “Indeks marker memilih model, foto, dan suara. Setelah pelacakan stabil, paspor menyimpan satu stempel di perangkat. Narasi diputar setelah animasi selesai.”
-4. **CampusView.cs → OnDrag, SelectArView, MoveView, LateUpdate.** “Posisi miniatur mengikuti marker. Untuk menampilkan bagian depan, kami memakai arah dari kamera ke pusat model. Seretan mengubah sudut pandang dan gerakan mencubit mengatur ukuran sampai lima kali. Tombol Depan mengembalikan tampilan awal.”
-5. Buka prefab **Aula → Pelataran** dan tunjukkan bangku serta lampu. “Kami memakai dua model siap pakai dari KayKit City Builder Bits karya Kay Lousberg. Keduanya berlisensi CC0. Model gedung merupakan ilustrasi berdasarkan foto kampus.” Tampilkan `Design/KayKit/LICENSE.txt`.
+> Pada 29 November 2021, dalam Dies Natalis ke-37, Fakultas Teknik meluncurkan buku sejarahnya di Aula. Kita mungkin mengenali atapnya setiap hari, tetapi belum tentu tahu apa yang pernah terjadi di dalamnya. Lewat HISTORIA FT, pengguna bisa memindai foto gedung, memutar miniaturnya, lalu membuka dokumentasi dan mendengarkan cerita tempat itu. Firdaus akan menunjukkan bahan yang kami gunakan.
 
-## 03.15–05.05 · Demo langsung
+## 01:15–01:35 · Firdaus · Slide 4
 
-Rekam satu rangkaian dengan kamera aktif. Pastikan tangan, lembar marker, dan model virtual dapat dibedakan. Jika memakai Editor, seret dengan mouse dan gunakan roda gulir.
+**Dua foto untuk dua miniatur**
 
-| Waktu | Aksi yang direkam | Hal yang dijelaskan |
-| --- | --- | --- |
-| 03.15–03.35 | Dari menu utama pilih Pindai Marker, lalu Buka Kamera. | Tunjukkan paspor sesuai versi, pengaturan narasi dan izin kamera jika muncul. |
-| 03.35–04.05 | Pindai Aula. Setelah atap muncul, putar sedikit agar tiang bendera bergeser dari pandangan. Perbesar lambang Untirta di atas pintu dan tunjukkan tugu di halaman. | Beri waktu sekitar 14 detik untuk narasi. Jelaskan bahwa pada 29 November 2021, FT meluncurkan buku sejarah fakultas di Aula saat Dies Natalis ke-37. |
-| 04.05–04.25 | Kembali ke Model 3D, keluarkan foto Aula dari bingkai, lalu hadirkan foto Dekanat. | Tunjukkan respons saat kehilangan pelacakan dan pergantian objek tanpa memuat ulang scene. |
-| 04.25–04.55 | Perbesar Dekanat, atur ulang, lalu ketuk B dan Lihat foto. | Tunjukkan jendela, bidang kaca, serta hubungan dengan foto dokumentasi. Tunjukkan tanggal peresmian 20 Maret 2017. |
-| 04.55–05.05 | Kembali ke Menu utama → Pindai Marker. Perlihatkan stempel yang tersimpan. | Ringkas dua interaksi utama, yaitu memutar dan mengubah skala. |
+Tunjukkan dua halaman PDF. Pasangkan masing-masing foto dengan model di sebelahnya.
 
-## 05.05–05.40 · Hasil dan penutup
+> Halo, saya Firdaus Satrio Utomo. Di HISTORIA FT, saya menyiapkan aset 3D dan marker. Untuk demo ini, kami menggunakan miniatur Aula dan Gedung Dekanat. Tim kami membuat ilustrasi kedua gedung ini berdasarkan foto kampus.
 
-Sebutkan perangkat yang benar-benar dipakai, kondisi pencahayaan, dan hasil pengujian aktual. Jika ada kendala, jelaskan satu contoh serta penanganannya. Hindari klaim akurasi yang tidak diukur.
+## 01:35–02:00 · Firdaus · Slide 5
 
-> Melalui dua foto, pengguna bisa mengenali bentuk gedung dan menemukan cerita yang berkaitan dengannya. Dokumentasi kampus dan rujukan sejarah dapat diakses dari aplikasi. Terima kasih sudah mengikuti tur HISTORIA FT bersama Kelompok 4.
+**Bangku dan lampu di pelataran**
 
-Tampilkan kredit FT Untirta, sumber foto pada lembar marker, Kay Lousberg, Unity dan Vuforia. Untuk suara sintetis, cantumkan Supertonic 3 dari Supertone (suara laki-laki M1, bahasa Indonesia). Tautannya ada di bagian kredit narasi dalam Rujukan.md pada ZIP. Sesudah penyuntingan, periksa durasi akhir 3–10 menit. Unggah ke YouTube dengan status **Unlisted** atau **Public** dan salin tautan video yang bisa dibuka tanpa akun kelompok.
+Tunjuk dua objek di pelataran. Sisipkan foto Aula lalu Dekanat saat menyebut pergantian marker.
+
+> Di bagian depan gedung, ada bangku dan lampu jalan dari KayKit City Builder Bits karya Kay Lousberg dengan lisensi CC0. Bentuknya sederhana dan sesuai dengan suasana pelataran kampus. Saya juga menyiapkan foto Aula dan Dekanat sebagai marker. Saat kamera mengenali foto Aula, miniatur Aula muncul. Kalau fotonya kita ganti dengan Dekanat, modelnya juga ikut berganti.
+
+## 02:00–02:55 · Sirrul · Slide 6
+
+**Bagaimana kamera memilih gedung?**
+
+Tunjukkan bagan. Beralih ke editor kode dan sorot Register, RefreshTarget, MarkerFound, lalu UpdateVisit. Kembali ke slide sebelum Lano berbicara.
+
+> Dari menu utama, pengguna memilih Pindai Marker dan membuka kamera. Di scene Eksplorasi, fungsi Register pada HistoriaScan mendaftarkan setiap foto beserta lebar cetaknya sebagai Image Target Vuforia. Saat kamera mengenali gambar, RefreshTarget memilih satu target dengan status TRACKED. Indeks target itu diteruskan ke MarkerFound di HistoriaPage. Indeks yang sama menentukan miniatur, galeri foto, dan narasi sehingga ceritanya mengikuti gedung yang dipindai. Selama target terlihat, UpdateVisit menghitung waktu pelacakan. Setelah stabil selama 0,55 detik, aplikasi menyimpan satu stempel di perangkat. Saat foto hilang dari kamera, aplikasi menyembunyikan miniatur dan menampilkan kembali panduan pindai. Lano akan menjelaskan cara pengguna mengamati gedungnya.
+
+## 02:55–03:40 · Lano · Slide 7
+
+**Menelusuri tangga kaca Dekanat**
+
+Perbesar kode OnDrag dan MoveView, lalu tampilkan titik B dan tombol Lihat foto di Dekanat.
+
+> Saya Emejleano Rusmin Nggepo, biasa dipanggil Lano. Saya menangani antarmuka dan interaksi. Di CampusView, OnDrag membaca perubahan posisi jari. Saat pengguna menyeret ke samping, miniatur berputar. Seretan vertikal mengubah kemiringan supaya kita bisa melihat fasad atau atap. MoveView mengatur posisi dan skala. Rentangkan dua jari untuk memperbesar hingga lima kali. Kalau sudutnya sulit dilihat, pilih Depan untuk kembali ke tampilan awal. Coba perhatikan bidang kaca biru di Dekanat. Ketuk titik B, lalu pilih Lihat foto untuk membandingkan letak tangga dengan dokumentasi gedung. Sekarang Zidan akan memperagakannya.
+
+## 03:40–05:10 · Zidan · Slide 8
+
+**Demo pemindaian Aula dan Dekanat**
+
+Gunakan slide ini sebagai pengantar singkat. Selanjutnya isi layar dengan rekaman kamera langsung. Ucapkan setiap bagian hanya setelah hal itu terlihat.
+
+**03:40** Tampilkan Pindai Marker, lalu pindah ke rekaman langsung.
+
+> Saya Muhammad Zidan Heiqmatyar. Saya merekam demo AR dan menyunting video ini. Di halaman Pindai Marker, saya pilih Aula, lalu Buka Kamera. Saya arahkan kamera ke foto pertama.
+
+**03:55** Tahan kamera. Beri ruang sekitar 14 detik untuk audio aplikasi.
+
+> Pelataran dan gedung muncul bertahap. Mari dengarkan sebentar cerita Aula.
+
+**04:10** Tampilkan gerakan serta perpindahan tab.
+
+> Sekarang saya putar miniatur, perbesar bagian depan, lalu pilih Depan. Saya buka Foto dan Sejarah untuk melihat dokumentasinya.
+
+**04:30** Ganti foto dalam satu pengambilan agar pergantian target terlihat.
+
+> Saya singkirkan foto Aula dan ganti dengan foto Dekanat. Perhatikan gedung yang muncul. Saya ketuk titik B, lalu Lihat foto. Di balik kaca biru ini ada tangga. Pada tab Sejarah, kita bisa membaca bahwa gedung ini diresmikan pada 20 Maret 2017.
+
+**04:55** Kembali lewat Menu utama. Sebutkan jumlah stempel yang tampak.
+
+> Saya kembali ke Pindai Marker untuk melihat stempel yang tersimpan. Adim akan menjelaskan apa saja yang sudah kami uji.
+
+## 05:10–05:45 · Adim · Slide 9
+
+**Apa yang sudah diuji di Unity?**
+
+Tunjukkan tiga komponen simulasi, lalu bedakan dengan pengujian langsung. Masukkan data ponsel hanya jika tersedia.
+
+> Saya Adim Agus Sugianto, bagian pengujian dan dokumentasi. Kami memeriksa dua miniatur dalam tiga kemiringan marker virtual. Pada setiap posisi, kami memilih lima tampilan gedung. Seluruh 30 kombinasi memenuhi kriteria orientasi dan skala di Unity. Simulasi ini dimulai saat posisi marker sudah diketahui. Untuk mengukur kemampuan kamera mengenali foto, kami perlu mencatat jarak, cahaya dan hasil pemindaian langsung pada perangkat.
+
+## 05:45–06:20 · Adim · Slide 10
+
+**Apa yang diingat setelah melihat Aula?**
+
+Tutup dengan pertanyaan awal. Bedakan rencana evaluasi dari hasil yang tersedia.
+
+> Kami menyiapkan dua belas soal sebelum dan sesudah penggunaan untuk melihat apakah peserta bisa menghubungkan tempat dengan peristiwa serta mengurutkan waktunya. Sepuluh pernyataan SUS menilai kemudahan penggunaan aplikasi. Hasilnya baru bisa kami laporkan setelah datanya terkumpul. Sekarang kita kembali ke Aula. Ketika melihat atap ini, kita bisa mengingat peluncuran buku sejarah FT pada 2021. Itulah hubungan antara tempat dan peristiwa yang ingin kami kenalkan. Terima kasih.
+
+## Setelah rekaman
+
+Zidan menggabungkan klip dan memeriksa durasi 3–10 menit, keterbacaan kode serta suara. Unggah video ke YouTube sebagai **Unlisted** atau **Public**. Kirim URL ke Adim untuk dimasukkan ke `Tautan-YouTube.txt`. Ikuti [daftar pengumpulan](PENGUMPULAN.md) untuk mengecek akses. Slide 11 hanya untuk diskusi tambahan di kelas.
