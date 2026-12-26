@@ -38,7 +38,7 @@ Mulai dari lambang di atas pintu Aula. Beri jeda setelah pertanyaan.
 
 Tampilkan kelima kartu. Sirrul memperkenalkan tim, lalu tiap anggota mengisi suara pada bagiannya.
 
-> Saya memimpin pengembangan AR, mengelola repositori dan menyatukan aplikasi di Unity. Firdaus menyiapkan aset tiga dimensi dan foto marker. Emejleano, yang biasa kami panggil Lano, menangani antarmuka dan interaksi. Zidan merekam demo dan menyunting video. Adim menguji aplikasi, menyusun bagan alur dan jurnal, serta menyiapkan dokumen pengumpulan.
+> Saya memimpin pengembangan AR, mengelola repositori dan menyatukan aplikasi di Unity. Firdaus menyiapkan aset tiga dimensi dan foto marker, sekaligus membantu pengembangan di Unity. Emejleano, yang biasa kami panggil Lano, menangani antarmuka dan interaksi. Zidan merekam demo dan menyunting video. Adim menguji aplikasi, menyusun bagan alur dan jurnal, serta menyiapkan dokumen pengumpulan.
 
 ## 00:45–01:15 · Sirrul · Slide 3
 
@@ -54,7 +54,7 @@ Tunjuk atap Aula, lalu tanggal peluncuran buku. Alihkan ke Firdaus.
 
 Tunjukkan dua halaman PDF. Pasangkan masing-masing foto dengan model di sebelahnya.
 
-> Halo, saya Firdaus Satrio Utomo. Di HISTORIA FT, saya menyiapkan aset 3D dan marker. Untuk demo ini, kami menggunakan miniatur Aula dan Gedung Dekanat. Tim kami membuat ilustrasi kedua gedung ini berdasarkan foto kampus.
+> Halo, saya Firdaus Satrio Utomo. Di HISTORIA FT, saya menyiapkan aset 3D dan marker, sekaligus ikut membantu pengembangan di Unity. Untuk demo ini, kami menggunakan miniatur Aula dan Gedung Dekanat. Tim kami membuat ilustrasi kedua gedung ini berdasarkan foto kampus.
 
 ## 01:35–02:00 · Firdaus · Slide 5
 
@@ -120,7 +120,7 @@ Tunjukkan tiga komponen simulasi, lalu bedakan dengan pengujian langsung. Masukk
 
 Tutup dengan pertanyaan awal. Bedakan rencana evaluasi dari hasil yang tersedia.
 
-> Kami menyiapkan dua belas soal sebelum dan sesudah penggunaan untuk melihat apakah peserta bisa menghubungkan tempat dengan peristiwa serta mengurutkan waktunya. Sepuluh pernyataan SUS menilai kemudahan penggunaan aplikasi. Hasilnya baru bisa kami laporkan setelah datanya terkumpul. Sekarang kita kembali ke Aula. Ketika melihat atap ini, kita bisa mengingat peluncuran buku sejarah FT pada 2021. Itulah hubungan antara tempat dan peristiwa yang ingin kami kenalkan. Terima kasih.
+> Kami menyiapkan dua belas soal sebelum dan sesudah penggunaan untuk melihat apakah peserta bisa menghubungkan tempat dengan peristiwa serta mengurutkan waktunya. Hasilnya baru bisa kami laporkan setelah datanya terkumpul. Sekarang kita kembali ke Aula. Ketika melihat atap ini, kita bisa mengingat peluncuran buku sejarah FT pada 2021. Itulah hubungan antara tempat dan peristiwa yang ingin kami kenalkan. Terima kasih.
 
 ## Setelah rekaman
 

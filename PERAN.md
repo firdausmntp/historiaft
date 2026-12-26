@@ -5,7 +5,7 @@
 | Anggota | NIM | Peran | Tanggung jawab |
 | --- | --- | --- | --- |
 | Sirrul Fatih Ahdiat | 3337230050 | Lead AR Developer | Konsep, repositori, pelacakan Vuforia, integrasi Unity dan build APK. |
-| Firdaus Satrio Utomo | 3337230039 | Aset 3D dan marker | Miniatur, aset KayKit beserta lisensinya dan dua foto marker. |
+| Firdaus Satrio Utomo | 3337230039 | Aset 3D dan marker | Miniatur, aset KayKit beserta lisensinya, dua foto marker, serta membantu pengembangan di Unity. |
 | Emejleano Rusmin Nggepo (Lano) | 3337230024 | UI dan interaksi | Antarmuka, kendali rotasi dan skala, serta titik informasi gedung. |
 | Muhammad Zidan Heiqmatyar | 3337230084 | Produksi dan editing video | Rekaman demo AR, sulih suara, penyuntingan dan unggahan YouTube. |
 | Adim Agus Sugianto | 3337230016 | QA dan dokumentasi | Uji kamera dan interaksi, bagan alur, jurnal serta folder pengumpulan. |
@@ -30,7 +30,7 @@ Slide 11 untuk diskusi tambahan tentang CoE dan Letter U. Sirrul memandu bagian 
 ## Bahan yang diserahkan tiap anggota
 
 - **Sirrul** menyiapkan paket Unity, APK atau demo webcam, serta penjelasan konsep, alur kamera dan kode pelacakan. Periksa bahwa adegan Eksplorasi memakai dua target untuk demo UAS.
-- **Firdaus** menyerahkan miniatur, bangku dan lampu KayKit beserta lisensi CC0, dua foto marker serta rekaman penjelasan aset dan marker selama 45 detik.
+- **Firdaus** menyerahkan miniatur, bangku dan lampu KayKit beserta lisensi CC0, dua foto marker, ikut membantu pengembangan di Unity, serta rekaman penjelasan aset dan marker selama 45 detik.
 - **Lano** menyerahkan rekaman antarmuka dan penjelasan kode rotasi, skala dan titik informasi di Dekanat.
 - **Zidan** merekam pemindaian langsung dan mengisi suara saat demo. Gabungkan klip kelima pembicara dalam video 3–10 menit, unggah ke YouTube sebagai Unlisted atau Public, lalu kirim tautannya ke Adim.
 - **Adim** menguji deteksi marker dan interaksi, mencatat kendala, menyiapkan bagan alur dan merapikan jurnal sesuai templat Bu Ratu. Lengkapi dokumen tautan YouTube dan periksa akses folder Drive sebelum dibagikan.

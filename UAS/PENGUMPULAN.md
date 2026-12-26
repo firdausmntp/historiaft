@@ -6,7 +6,7 @@ Tenggat Senin, 28 Desember 2026 pukul 23.59 WIB. Satu folder Drive untuk seluruh
 
 ## Pembagian kerja
 
-Sirrul menyiapkan build dan penjelasan sistem. Firdaus membawa aset dan dua marker. Lano memeriksa antarmuka dan interaksi. Zidan merekam demo, menyunting video serta mengunggahnya ke YouTube. Adim mencatat hasil uji, menyusun bagan dan jurnal, mengisi dokumen tautan serta memeriksa folder Drive. Gunakan [slide](HISTORIA-FT.pptx) dan [pegangan pembicara](Catatan.pdf).
+Sirrul menyiapkan build dan penjelasan sistem. Firdaus membawa aset dan dua marker, serta ikut membantu pengembangan di Unity. Lano memeriksa antarmuka dan interaksi. Zidan merekam demo, menyunting video serta mengunggahnya ke YouTube. Adim mencatat hasil uji, menyusun bagan dan jurnal, mengisi dokumen tautan serta memeriksa folder Drive. Gunakan [slide](HISTORIA-FT.pptx) dan [pegangan pembicara](Catatan.pdf).
 
 ## Sebelum merekam
 
@@ -33,6 +33,8 @@ Sirrul menyiapkan build dan penjelasan sistem. Firdaus membawa aset dan dua mark
 | Jeda, lanjutkan, lalu ganti gedung | Suara bisa dijeda di layar penuh. Narasi lama berhenti saat gedung berganti. | Belum diuji |
 | Pindai kedua gedung dan buka kembali aplikasi | Paspor UAS menampilkan dua centang. Tanpa AR saja tidak menambah stempel. | Belum diuji |
 | Matikan narasi otomatis dan pindai lagi | Suara hanya terdengar setelah mengetuk Putar narasi. | Belum diuji |
+
+> **Catatan status (26 Des 2026):** Tim melaporkan pengujian sudah dilakukan di perangkat **Android**. Rincian tiap skenario di atas, model/versi Android, jarak, kondisi cahaya, jumlah percobaan, dan waktu deteksi belum diisi di tabel ini.
 
 Adim mencatat tanggal, perangkat, versi Android atau Editor, jarak, kondisi cahaya serta jumlah percobaan dan keberhasilan untuk setiap marker. Hasil simulasi kendali di Unity dicatat terpisah.
 

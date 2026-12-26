@@ -6,7 +6,7 @@ Rekam setelah penjelasan konsep dari Sirrul. Bagian ini berdurasi sekitar 45 det
 
 ## Slide 4, 01:15–01:35
 
-> Halo, saya Firdaus Satrio Utomo. Di HISTORIA FT, saya menyiapkan aset 3D dan marker. Untuk demo ini, kami menggunakan miniatur Aula dan Gedung Dekanat. Tim kami membuat ilustrasi kedua gedung ini berdasarkan foto kampus.
+> Halo, saya Firdaus Satrio Utomo. Di HISTORIA FT, saya menyiapkan aset 3D dan marker, sekaligus ikut membantu pengembangan di Unity. Untuk demo ini, kami menggunakan miniatur Aula dan Gedung Dekanat. Tim kami membuat ilustrasi kedua gedung ini berdasarkan foto kampus.
 
 Tampilkan halaman 1 dan 2 [PDF marker](../Markers/HISTORIA-FT-UAS.pdf), lalu arahkan perhatian ke model pasangannya.
 

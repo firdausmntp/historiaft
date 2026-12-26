@@ -70,7 +70,7 @@ Jika pemindaian gagal, ratakan kertas, kurangi pantulan dan pastikan seluruh fot
 
 ## Adim menyampaikan hasil dan penutup
 
-Sebutkan 30 kombinasi simulasi kendali model dalam [Tabel 4 draf jurnal](../HISTORIA-FT.typ). Laporkan uji kamera secara terpisah dengan perangkat, jarak, cahaya, jumlah percobaan dan hasil aktual. [Instrumen evaluasi](../Instrumen/README.md) memuat 12 soal per tes dan 10 pernyataan SUS. Jangan menyimpulkan peningkatan pemahaman atau skor SUS sebelum data terkumpul.
+Sebutkan 30 kombinasi simulasi kendali model dalam [Tabel 4 draf jurnal](../HISTORIA-FT.typ). Laporkan uji kamera secara terpisah dengan perangkat, jarak, cahaya, jumlah percobaan dan hasil aktual. [Instrumen evaluasi](../Instrumen/README.md) memuat 12 soal per tes. Jangan menyimpulkan peningkatan pemahaman sebelum data terkumpul.
 
 Tutup dengan pertanyaan awal tentang Aula. Untuk diskusi, Sirrul dapat melanjutkan ke slide 11. Bandingkan perpindahan CoE ke Cilegon pada 2013 dengan selesainya pembangunan pada 2014. Di Letter U, tanggal 30 Januari 2020 mencatat pelatihan Word dan Excel. [Rujukan sejarah dan kredit](../HISTORIA-FT.md).
 
