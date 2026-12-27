@@ -37,10 +37,10 @@ def export():
         for rel in ("Packages/manifest.json", "Packages/packages-lock.json", "PERAN.md"):
             archive.write(PROJECT / rel, rel)
         archive.write(UAS_BOOKLET, "Markers/" + UAS_BOOKLET.name)
-        guide = read(PROJECT / "UAS/BACA-DULU.md")
+        guide = read(PROJECT / "ci/README-UAS.md")
         archive.writestr("README.md", guide)
         heading = "## Sejarah Fakultas Teknik Untirta"
-        history = read(PROJECT / "HISTORIA-FT.md")
+        history = read(PROJECT / "README.md")
         archive.writestr("Rujukan.md", heading + history.split(heading, 1)[1])
 
     # The local copy is kept outside the folder intended for sharing.

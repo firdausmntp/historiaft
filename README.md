@@ -1,14 +1,22 @@
 # HISTORIA FT
 
-Buka `Assets/Scenes/MenuUtama.unity` di Unity 6000.0.85f2 dan tekan Play. Gunakan rasio 9:16 di Game View untuk pratinjau ponsel.
+HISTORIA FT memperkenalkan sejarah Fakultas Teknik Untirta melalui empat lokasi di Kampus Cilegon. Pindai foto gedung untuk melihat miniaturnya, membuka dokumentasi, dan mendengarkan narasi. Tur Sejarah menyusun peristiwa dari 1982 hingga 2026.
+
+## Menjalankan proyek
+
+1. Setelah mengkloning repositori, jalankan `git lfs pull` untuk mengunduh paket Vuforia Engine 11.4.4.
+2. Buka proyek di Unity 6000.0.85f2. Pilih [MenuUtama](Assets/Scenes/MenuUtama.unity) dan gunakan rasio 9:16 di Game View untuk pratinjau ponsel.
+3. Untuk mode kamera, ikuti [persiapan AR](#persiapan-ar) dan tampilkan salah satu [foto marker](Markers/HISTORIA-FT-Marker.pdf) di layar kedua atau pada kertas. Untuk melihat model tanpa kamera, pilih **Tanpa AR**.
+
+[Pembagian peran](PERAN.md) · [Presentasi](UAS/HISTORIA-FT.pptx) · [Draf jurnal](Jurnal/HISTORIA-FT.typ)
+
+Untuk membuat PDF jurnal dari folder utama proyek, jalankan `typst compile Jurnal/HISTORIA-FT.typ`.
 
 ## Demo UAS
 
 Proyek utama mempertahankan empat marker. Versi UAS membatasi AR pada Aula dan Dekanat di scene Eksplorasi. Gunakan [PDF dua marker](Markers/HISTORIA-FT-UAS.pdf). Dua interaksi utama untuk demo adalah rotasi dan skala. Di pelataran kedua gedung terdapat [model siap pakai dari KayKit](Design/KayKit/README.md).
 
-Jalankan `python ci/uas.py` untuk menghasilkan dua ZIP di `Pengumpulan`. Gunakan `HISTORIA-FT-UAS-Lokal.zip` dengan SDK Vuforia untuk bekerja. Salinan dalam `Kelompok_4_HISTORIA_FT` ditujukan untuk Drive dan memuat petunjuk pemasangan SDK terpisah. Lihat [pembagian peran](PERAN.md) dan [daftar pengumpulan](UAS/PENGUMPULAN.md).
-
-Untuk presentasi, buka [PowerPoint](UAS/HISTORIA-FT.pptx), [pegangan ponsel](UAS/Catatan.pdf), [panduan kelas](UAS/PRESENTASI.md) atau [naskah video](UAS/VIDEO.md). [Bagian Firdaus](UAS/FIRDAUS.md) mencakup aset 3D dan marker pada slide 4–5.
+Jalankan `python ci/uas.py` untuk menghasilkan dua ZIP di `Pengumpulan`. Gunakan `HISTORIA-FT-UAS-Lokal.zip` dengan SDK Vuforia untuk bekerja. Salinan dalam `Kelompok_4_HISTORIA_FT` ditujukan untuk Drive dan memuat petunjuk pemasangan SDK terpisah.
 
 ## Alur pengunjung
 
